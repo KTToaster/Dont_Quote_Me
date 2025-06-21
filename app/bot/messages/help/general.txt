@@ -1,0 +1,24 @@
+** Overview **
+Don't Quote Me is a game that takes quotes from a specified channel and turns them into a quiz of 'who said what'.
+
+
+** Quotes Information **
+Quotes are recognised in a specified quotes channel, (see `!DQM /help rules`). The bot will look for any message in this channel that takes the format:
+`"Quote" - Quoted...`,
+`"Quote" Quoted...` or
+`Quote - Quoted...`
+If a message does not match any of these formats (excluding whitespace and any text after the quoted person is named), it will not be included in the list of quotes that can be sampled.
+If a participating person (see `!DQM /help rules`), or a given alias is not found after the quote, it will not be included in the list of quotes that can be sampled.
+
+
+** Playing The Game **
+To start the game use: `!DQM /start`.
+To advance to the next round of a game in progress, use: `!DQM /next`.
+To end an in-progress game, use: `!DQM /end`.
+
+(There's also a Web Interface being worked on)
+
+
+** More Help **
+For information on listing stored data, use: `!DQM /help list`.
+For information on changing rules, use: `!DQM /help rules`.

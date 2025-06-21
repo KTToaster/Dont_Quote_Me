@@ -1,0 +1,2 @@
+Invalid Command.
+Use `!DQM /help` for info on valid commands

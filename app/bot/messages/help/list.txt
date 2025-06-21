@@ -1,0 +1,5 @@
+** List Help **
+`!DQM /list players` - Lists all players that can be quoted.
+`!DQM /list context` - Lists all the contextual rules.
+`!DQM /list aliases` - Lists all Aliases on all Players.
+`!DQM /list aliases [Name]` - Lists all Aliases from a specified player.
