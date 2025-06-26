@@ -1,6 +1,34 @@
-<head>
+{% extends "base.html" %}
+{% block bgGradient %}home-gradient{% endblock %}
 
-</head>
-<body>
-  <h1>Hello World</h1>
-</body>
+{% block content %}
+<div class="cover-container d-flex h-100 p-3 mx-auto flex-column">
+  <header class="masthead mb-auto">
+    <div class="inner">
+      <p>&nbsp;</p>
+    </div>
+  </header>
+
+  <main role="main" class="inner cover text-center" >
+    <h1 class="cover-heading" style="margin-bottom: 0; padding-bottom: 0;">Don't Quote Me!</h1>
+    <small class="subtitle">(Or Zach... I Guess...)<br>&nbsp;</small>
+    <p class="lead">A game in which you fucks guess if either Kian or Zach said the out of context quote presented.<br>&nbsp;</p>
+    <p class="lead">
+      {% if pType == "player" %}
+      <a href="{{url_for('setupPlayerRoute')}}" class="btn btn-lg btn-secondary">Join Game</a>
+      {% else %}
+      <a href="{{url_for('setupHostRoute')}}" class="btn btn-lg btn-secondary">Host Game</a>
+      {% endif %}
+    </p>
+    <p class="lead">
+      <a href="{{url_for('rulesRoute')}}" class="btn btn-sm btn-secondary" style="font-weight: bold;">Rules</a>
+    </p>
+  </main>
+
+  <footer class="mastfoot mt-auto text-center">
+    <div class="inner">
+      <p>Made From Scratch By Kian (v0.2.3)</p>
+    </div>
+  </footer>
+</div>
+{% endblock %}

@@ -1,0 +1,254 @@
+body{
+  position: fixed;
+  overflow: hidden;
+}
+
+#ballot-kian, #ballot-zach{
+  width: 100%;
+  height: 80%;
+  display: flex;
+  text-align: center;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+}
+#ballot-kian.drag-over,
+#ballot-zach.drag-over{
+  background-color: rgba(0,0,0, 0.2);
+}
+
+.continue-space, #continue-space{
+  display: flex;
+  text-align: center;
+  flex-direction: row;
+  justify-content: space-around;
+  align-items: center;
+}
+
+.subtitle{
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.home-gradient{
+  background: radial-gradient(ellipse at top, #00b38c, transparent),
+  radial-gradient(circle at bottom, #3100b8, transparent);
+}
+
+.rules-gradient{
+  background: radial-gradient(ellipse at top, #00b38c, transparent),
+  radial-gradient(circle at bottom, #8400b8, transparent);
+}
+
+.game-gradient{
+  background: radial-gradient(ellipse at top, #00b38c, transparent),
+  radial-gradient(circle at bottom, var(--random-color, #000000), transparent);
+}
+
+.end-gradient{
+  background: radial-gradient(ellipse at top, #00b38c, transparent),
+  radial-gradient(circle at bottom, gold, transparent);
+}
+
+.c-container{
+  display: block;
+  width: 100vw;
+  height: 100vh!important;
+}
+
+.c-header{
+  width: 100vw;
+  height: fit-content;
+}
+
+.c-content{
+  width: 40vw;
+  height: fit-content;
+  margin-right: 30vw;
+  margin-left: 30vw;
+  padding-top: 3vh;
+}
+
+.error-message{
+  color: #ff3333; 
+  background-color: rgba(0,0,0,0.5); 
+  font-weight: bold;
+}
+
+.no-decor{
+  padding: 0;
+  margin: 0;
+  border-width: 0, 0, 0, 0;
+  text-decoration: none;
+}
+
+.quote-box{
+  padding: 0 0 0 0;
+  margin: 0 0 0 0;
+  height: 90%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.quote{
+  font-size: 5.2vh;
+  padding-top: 5%;
+}
+
+.quotee-image{
+  max-width: 30%;
+  aspect-ratio: 1/1!important;
+  border-width: medium;
+  border-style: solid;
+  border-color: black;
+  align-self: center;
+}
+
+.voter-image{
+  max-width: 12.5%;
+  aspect-ratio: 1/1!important;
+  border-width: medium;
+  border-style: solid;
+  cursor: grab;
+  margin-top: 1.5%;
+}
+
+.voter-image-box{
+  width: 100%;
+  display: flex;
+  text-align: center;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.podium-box{
+  height: 90%;
+  display: flex;
+  text-align: center;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: gold;
+  font-weight: bolder;
+}
+
+.podium-image{
+  max-width: 15%;
+  aspect-ratio: 1/1!important;
+  border-width: medium;
+  border-style: solid;
+  margin-top: 1.5%;
+}
+
+.scoreboard-text{
+  font-weight: bold!important;
+  color: #ffffff;
+  margin-top: 3%;
+  width: 10%;
+}
+
+.score-box{
+  display: flex;
+  flex-direction: row!important;
+  justify-content: center;
+  align-items: center;
+}
+
+.Connor, #Connor{
+  border-color: #0b5c0b;
+}
+.Eloise, #Eloise{
+  border-color: #50ffc5;
+}
+.Hannah, #Hannah{
+  border-color: #ff8800;
+}
+.Jack, #Jack{
+  border-color: #001c9b;
+}
+.Minty, #Minty{
+  border-color: #ff83ff;
+}
+.Niall, #Niall{
+  border-color: #470097;
+}
+.Ramiro, #Ramiro{
+  border-color: #ff0000;
+}
+
+/*Animation*/
+@keyframes bounceIn {
+  0% {
+    transform: scale(0) rotate(0deg);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.1) rotate(10deg);
+    opacity: 1;
+  }
+  80% {
+    transform: scale(0.95) rotate(-10deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.Winner{
+  max-width: 100%;
+  border-style: solid;
+  border-width: thick;
+  border-color: gold;
+  transition: transform 0.5s ease-in-out;
+}
+
+@keyframes salt-shake {
+  0% {
+    transform: rotate(0deg);
+    border-color: #000000;
+    border-width: thin;
+    box-shadow: 0 0 0px green;
+  }
+  60% {
+    transform: rotate(15deg);
+    border-width: thick;
+    border-color: lightgreen;
+    box-shadow: 0 0 20px green;
+  }
+  80% {
+    transform: rotate(-25deg);
+    box-shadow: 0 0 10px green;
+  }
+  100% {
+    transform: rotate(0deg);
+    box-shadow: 0 0 0px green;
+  }
+}
+
+#audio-controller{
+  position: fixed;
+  bottom: 5vh;
+  right: 5vh;
+  z-index: 99;
+
+  width: 5vh!important;
+  height: 5vh!important;
+
+  background: none;
+	color: inherit;
+	border: none;
+	padding: 0;
+	font: inherit;
+	cursor: pointer;
+	outline: inherit;
+}
+#audio-controller img{
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* or 'cover' depending on your goal */
+  display: block;
+}

@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block bgGradient %}rules-gradient{% endblock %}
+
+{% block content %}
+{% include "blocks/title.html" %}
+<main class="c-content"> 
+  <!--Title-->
+  <div class="row text-center border-bottom"> 
+    <div class="col-12 ">
+      <h4>Settings</h4>
+    </div> 
+  </div>
+  <!--Server + Channel Select-->
+  <div class="row" style="padding-top: 1vh;"> 
+    <div class="col-2"></div>
+    <div class="col-8">
+      <label for="server-select" class="form-label">Server</label>
+      <select class="form-select form-select-sm" id="server-select">
+        <option value="None">Select Server</option>
+        {% for id, name in servers.items() %}
+        <option value="{{id}}">{{name}}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+  <div class="row" style="padding-top: 1vh;"> 
+    <div class="col-2"></div>
+    <div class="col-8">
+      <label for="channel-select" class="form-label">Channel</label>
+      <select class="form-select form-select-sm" id="channel-select">
+        <option value="None">Select Channel</option>
+        <!-- Filled in elsewhere by JS-->
+      </select>
+    </div>
+  </div>
+  <!--quotee Inputs-->
+  <!--quotee 1-->
+  <div class="row" style="padding-top: 1vh;"> 
+    <div class="col-2"></div>
+    <div class="col-8">
+      <label for="quotee-1-input" class="form-label">Quotee 1 Name</label>
+      <input type="text" class="form-control" id="quotee-1-input">
+    </div>
+  </div>
+  <!--Aliases-->
+  <div class="row" style="padding-top: 1vh;"> 
+    <div class="col-2"></div>
+    <div class="col-8">
+      <label for="alias-1-input" class="form-label">Quotee 1 Aliases (Optional)</label>
+      <input type="text" class="form-control" id="alias-1-input">
+      <div id="alias-1-error" class="form-text text-danger"></div>
+    </div>
+  </div>
+  <div class="row" style="padding-top: .25vh;"> 
+    <div class="col-2"></div>
+    <div class="col-8 text-start" id="quotee-1-aliases">
+    </div>
+  </div>
+
+  <!--quotee 2-->
+  <div class="row" style="padding-top: 1vh;">
+    <div class="col-2"></div>
+    <div class="col-8">
+      <label for="quotee-2-input" class="form-label">Quotee 2 Name</label>
+      <input type="text" class="form-control" id="quotee-2-input">
+    </div>
+  </div>
+  <!--Aliases-->
+  <div class="row" style="padding-top: 1vh;"> 
+    <div class="col-2"></div>
+    <div class="col-8">
+      <label for="alias-2-input" class="form-label">Quotee 2 Aliases (Optional)</label>
+      <input type="text" class="form-control" id="alias-2-input">
+      <div id="alias-2-error" class="form-text text-danger"></div>
+    </div>
+  </div>
+  <div class="row" style="padding-top: .25vh;"> 
+    <div class="col-2"></div>
+    <div class="col-8 text-start" id="quotee-2-aliases">
+    </div>
+  </div>
+
+  <!--Play Button-->
+  <div class="row" style="padding-top: 3vh;"> 
+    <div class="col-5"></div>
+    <div class="col-2 text-center">
+      <p class="lead">
+        <btn onclick="submitPlay()" class="btn btn-lg btn-secondary" style="font-weight: bold;">Play!</btn>
+      </p>
+    </div>
+    <div class="col-5"></div>
+  </div>
+  <!--Error Message-->
+  <div class="row" style="padding-top: 1vh; padding-bottom: 0; margin-bottom: 0;"> 
+    <div class="col-4"></div>
+    <div class="col-4 text-center">
+      <p id="em1" class="error-message" {% if not retry %}hidden{% endif %}>Ensure all Required Fields are set</p>
+    </div>
+  </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Parse channels data from Jinja2 into JS object
+  let channelsData = {{ channels | safe }};
+  let serverSelect = document.getElementById('server-select');
+  let channelSelect = document.getElementById('channel-select');
+  
+  let aliasInput1 = document.getElementById("alias-1-input");
+  let aliasInput2 = document.getElementById("alias-2-input");
+  let aliasOutput1 = document.getElementById("quotee-1-aliases");
+  let aliasOutput2 = document.getElementById("quotee-2-aliases");
+
+
+  serverSelect.addEventListener('change', function () {
+    let selectedServerId = this.value;
+
+    // Clear existing options
+    channelSelect.innerHTML = '<option value="None">Select Channel</option>';
+
+    // Check if server has associated channels
+    if (selectedServerId in channelsData) {
+      let channelMap = channelsData[selectedServerId];
+
+      // Loop through channels and create options
+      for (let [channelId, channelName] of Object.entries(channelMap)) {
+        let option = document.createElement('option');
+        option.value = channelId;
+        option.textContent = "#"+channelName;
+        channelSelect.appendChild(option);
+      }
+    }
+  });
+
+  aliasInput1.addEventListener("keydown", function (event) {
+    if(event.key === "Enter") {
+      const alias = aliasInput1.value.trim();
+      if (alias !== "") {
+        addAliasButton(alias, 1);
+        aliasInput1.value = ""; // clear input
+      }
+    }
+  });
+  aliasInput2.addEventListener("keydown", function (event) {
+    if(event.key === "Enter") {
+      let alias = aliasInput2.value.trim();
+      if (alias !== "") {
+        addAliasButton(alias, 2);
+        aliasInput2.value = ""; // clear input
+      }
+    }
+  });
+
+  function addAliasButton(aliasText, quotee) {
+    let button = document.createElement("button");
+    button.className = `badge p-1 pe-2 text-info-emphasis bg-info-subtle border border-info-subtle rounded-pill alias-button-${quotee}`;
+    button.onclick = function () {
+      this.remove();
+    };
+    button.value = aliasText.trim();
+    button.innerHTML = `&nbsp;x&nbsp;<span class="vr"></span>&nbsp;${aliasText.trim()}`;
+    if(quotee == 1){
+      aliasOutput1.appendChild(button);
+    }else{
+      aliasOutput2.appendChild(button);
+    }
+  }
+
+  function submitPlay() {
+    let s = document.getElementById('server-select').value;
+    let c = document.getElementById('channel-select').value;
+    let p1 = document.getElementById('quotee-1-input').value;
+    let p2 = document.getElementById('quotee-2-input').value;
+
+    if (s === 'None' || c === 'None' || p1 == "" || p2 == ""){
+      document.getElementById('em1').hidden = false;
+      return;
+    }
+
+
+
+    // Get all alias button text from #player-2-aliases
+    let aliasButtons1 = document.getElementsByClassName("alias-button-1");
+    let aliasButtons2 = document.getElementsByClassName("alias-button-2");
+    let a1 = Array.from(aliasButtons1).map(btn => {
+      // Extract the alias text (everything after the <span> divider)
+      return btn.value;
+    }).join(',');
+    
+    let a2 = Array.from(aliasButtons2).map(btn => {
+      // Extract the alias text (everything after the <span> divider)
+      return btn.value;
+    }).join(',');
+
+    // Construct the URL with query parameters
+    let url = `{{url_for('playRoute')}}?s=${encodeURIComponent(s)}&c=${encodeURIComponent(c)}&p1=${encodeURIComponent(p1)}&p2=${encodeURIComponent(p2)}&a1=${encodeURIComponent(a1)}&a2=${encodeURIComponent(a2)}`;
+    window.location.href = url;
+  }
+</script>
+{% endblock %}

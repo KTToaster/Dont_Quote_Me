@@ -16,8 +16,7 @@ To start the game use: `!DQM /start`.
 To advance to the next round of a game in progress, use: `!DQM /next`.
 To end an in-progress game, use: `!DQM /end`.
 
-(There's also a Web Interface being worked on)
-
+Don't Quote Me! is still in development - v0.2.3
 
 ** More Help **
 For information on listing stored data, use: `!DQM /help list`.

@@ -1,0 +1,12 @@
+<INVOCATION> ::= !dqm <PURPOSE> | !DQM /help <HELPABLE> | !DQM /list <LISTABLE>
+<PURPOSE> ::= <RULE> | <RULE> <PURPOSE> | /start | /next | /end |
+<RULE> ::= <PLAYERRULE> | <CONTEXTRULE> | clear <LISTABLE>
+<PLAYERRULE> ::= /add <NAME> | /remove <NAME> | /alias <NAME> <NAME> 
+<CONTEXTRULE> ::= /show quoter | /set quoteChannel #<CHANNELNAME> | /set rounds <NUMBER>
+<LISTABLE> ::= players | rules | aliases | aliases <NAME>
+<HELPABLE> ::= rules | list | £
+
+Where:
+NAME is a string containg the name of a player
+CHANNELNAME is the name of the channel in the server
+NUMBER is a list of all integers 

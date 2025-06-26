@@ -1,11 +1,16 @@
 ## IMPORTS ##
 import discord
+import time
 from bot.DQMClient import DQMClient
 from web.WebServer import *
-from multiprocessing import Process
+from threading import Thread
+import asyncio
+from hypercorn.asyncio import serve
+from hypercorn.config import Config
 
 ## CONSTANTS ##
 TOKENFILE = "./core/envs/BotToken.env"  # The location of the Bot Token
+client = None
 
 ## PROCEDURAL METHODS ##
 def __fetchEnvData(filePath:str) -> str:
@@ -23,31 +28,41 @@ def __fetchEnvData(filePath:str) -> str:
   return data
 # End of __fetchEnvData()
 
-def initBot():
+async def initBot():
   """initialises the discord bot
   """
   intents = discord.Intents.default()
   intents.message_content = True
+  global client
   client = DQMClient(intents=intents)
-  client.run(__fetchEnvData(TOKENFILE))
+  await client.start(__fetchEnvData(TOKENFILE))
 # End of initBot()
 
-
-def initWeb():
+async def initWeb():
   """Initialises the Web Server
   """
-  app.run(debug=True)
+  # Wait for bot to be defined
+  while(client is None):
+    await asyncio.sleep(0.1)
+
+  # Create Web Server
+  ws = WebServer(client)
+  ws.app.debug = True
+  config = Config()
+  config.bind = ["127.0.0.1:5000"]
+
+  # Serve Web Server
+  await serve(ws.app, config)
 # End of initWeb()
+
+async def main():
+  bot_task = asyncio.create_task(initBot())
+  web_task = asyncio.create_task(initWeb())
+
+  await asyncio.gather(bot_task, web_task)
+# End of main()
 
 ## CODE START ##
 if __name__ == "__main__":
-  # Creates The Bot Process #
-  botProcess = Process(target=initBot)
-  botProcess.start()
-  # Creates The Web Process #
-  webProcess = Process(target=initWeb)
-  webProcess.start()
-  # Runs the Bot & Web Processes
-  botProcess.join()
-  webProcess.join()
+  asyncio.run(main())
 # EOF

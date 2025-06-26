@@ -1,0 +1,7 @@
+<QUOTE> ::= "<Q>" - <NAME> <CONTEXT> | <Q> - <NAME> <CONTEXT>
+<CONTEXT> ::= (<C>) | , <C> | £
+
+Where:
+Q is the String that forms the Quote
+Name is a person is a listed player
+C is the context surrounding the Quote

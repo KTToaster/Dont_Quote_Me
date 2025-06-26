@@ -13,7 +13,7 @@ ALLQUOTES="./core/allQuotes.json"
 ## CLASSES ##
 class JSONHandler():
   ## CONSTRUCTOR ##
-  def __init__(self, guild:str):
+  def __init__(self, guild):
     self.guild = guild
     self.gid = str(self.guild.id)
 
@@ -68,7 +68,7 @@ class JSONHandler():
   # End of addPlayer()
 
 
-  def addAlias(self, player:str, value:list[str]) -> int:
+  def addAlias(self, player:str, value:str) -> int:
     """Adds An Alias To a Player
     Args:
         player (str): The Player Being Given Aliases
@@ -81,7 +81,7 @@ class JSONHandler():
     # Check Player Exists
     if(player not in settings[self.gid]["Players"]):
       return -2
-    newAlias = ' '.join(value).upper()
+    newAlias = value.upper()
     # Check if Alias Already Exists
     for player in settings[self.gid]["Players"]:
       if newAlias in settings[self.gid]["Players"][player]:
@@ -115,7 +115,7 @@ class JSONHandler():
   # End of removePlayer()
 
 
-  def removeAlias(self, player:str, value:list[str]) -> int:
+  def removeAlias(self, player:str, value:str) -> int:
     """Removes a list of Aliases from a specified player
     Args:
         player (str): The Player Having Aliases Removed
@@ -128,7 +128,7 @@ class JSONHandler():
     # Check Player Exists
     if(player not in settings[self.gid]["Players"]):
       return -2
-    alias = ' '.join(value).upper()
+    alias = value.upper()
     # Check if Alias Exists
     if(alias not in settings[self.gid]["Players"][player]):
       return -1
@@ -264,7 +264,7 @@ class JSONHandler():
     # Selects a random quote
     player = list(quotes[self.gid].keys())[random.randint(0, len(quotes[self.gid])-1)]
     quote = list(quotes[self.gid][player].keys())[random.randint(0, len(quotes[self.gid][player])-1)]
-    context = re.findall("[.,\-–—~]*", quotes[self.gid][player][quote])[0]
+    context = re.findall("\s*[.,\-–—~]*\s*[(]*(.*)", quotes[self.gid][player][quote])[0].removesuffix(")")
     
     # Removes quote to prevent duplicates
     quotes[self.gid][player].pop(quote)

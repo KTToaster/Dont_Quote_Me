@@ -159,7 +159,7 @@ class DQMClient(discord.Client):
           old=self.jh.setQChannel(content[2])
           await self.channel.send(f"**Updated Quotes Channel**\nPrevious Quotes Channel: {old}\nUpdated Quotes Channel: {content[2]}")
           await quotesChannel.send("I'm here now \>:)")
-          await self.__fetchAllQuotes()
+          await self.fetchAllQuotes()
           return
     await self.__invalid_() # Invalid Use of Set
   # End of __set_()
@@ -183,7 +183,7 @@ class DQMClient(discord.Client):
       response=''
       if(content[1].upper()=="ALIAS"): # Update Alias List
         # Process List of Aliases
-        code = self.jh.addAlias(content[2], content[3:])
+        code = self.jh.addAlias(content[2], ' '.join(content[3:]))
         if(code == 0):    # Valid Aliases
           response+=f"Added Alias: **{' '.join(content[3:])}** To the player **{content[2]}**"
         elif(code == -1): # Invalid Aliases
@@ -213,7 +213,7 @@ class DQMClient(discord.Client):
       if(content[1].upper()=="ALIAS"): # Update Alias List
         # Process List of Aliases
         response=''
-        code = self.jh.removeAlias(content[2], content[3:])
+        code = self.jh.removeAlias(content[2], ' '.join(content[3:]))
         if(code == 0):    # Valid Aliases
           response+=f"Removed Alias: **{' '.join(content[3:])}** From the player **{content[2]}**"
         elif(code == -1): # Invalid Aliases
@@ -270,7 +270,7 @@ class DQMClient(discord.Client):
         return
       if(content[1].upper()=="CONTEXT"):  # Clear Rules
         context=self.jh.listContext()
-        await self.channel.send(f"**Context:**\n`Quote Channel:{context['Channel']}`")
+        await self.channel.send(f"(\n`Quote Channel:{context['Channel']}`)")
         return
       if(content[1].upper()=="ALIASES"):  # Clear All Aliases
         aliases=self.jh.listAliases()
@@ -295,7 +295,7 @@ class DQMClient(discord.Client):
     """Starts the Game
     """
     # Gets next quote
-    await self.__fetchAllQuotes()
+    await self.fetchAllQuotes()
     self.lastQuote = self.jh.nextQuote()
     # Check for no more quotes
     if(type(self.lastQuote) == bool):
@@ -376,12 +376,19 @@ class DQMClient(discord.Client):
   # End of __isRunningError_()
 
 
-  async def __fetchAllQuotes(self) -> int:
+  async def fetchAllQuotes(self, setGuild:str="") -> int:
     """Saves all the Quotes to a json file
+    Args:
+        setGuild (str, optional): Updates the guild to fetch quotes for 
     Returns:
         int: The number of quotes saved
     """
-    # Reset the quotes
+    
+    if(setGuild != ""):
+      self.guild=setGuild
+      self.jh=JSONHandler(self.guild)
+
+    # Resets the Quotes    
     self.jh.clearQuotes()
 
     # Find The Quotes Channel
@@ -395,12 +402,12 @@ class DQMClient(discord.Client):
     
     # Initialise Message Scraper
     epoch = datetime.strptime("08/04/2023, 23:16", "%m/%d/%Y, %H:%M")
-    quotePatterns = ["\"(.+)\"", "'(.+)'", "(.+)\s*-"]
-    authorPatterns = ['["\'].*?["\']\s*-\s*(.+)$', '["\'].*?["\']\s+(.+)$', '.*?\s*-\s*(.+)$']
+    quotePatterns = ["[\"\'“”‘’]+(.+)[\"\'“”‘’]", "(.+)\s*-"]
+    authorPatterns = ["[\"\'“”‘’].*?[\"\'“”‘’]\s*-\s*(.+)$", '.*?\s*-\s*(.+)$']
     messages = []
 
     # Scrape Messages
-    async for message in qChannel.history(after=epoch, oldest_first=True):
+    async for message in qChannel.history(oldest_first=True, after=epoch, limit=2147483647):
       # Ignores bot messages
       if(message.author == self.user):
         continue
@@ -423,9 +430,7 @@ class DQMClient(discord.Client):
             thisAuthor = re.findall(pat, message.content)[0]
           except:
             continue
-          # Print Quote
-          print("\n" + thisQuote, end=" - ")
-          print(info(thisAuthor), end="")
+            
 
           # Check if the author is a player
           for player in self.jh.listPlayers():
@@ -433,6 +438,10 @@ class DQMClient(discord.Client):
               if(thisAuthor.upper().startswith(alias)):
                 thisCtx = thisAuthor[len(alias):]
                 thisAuthor = player
+                # Print Quote
+                print("\n" + thisQuote, end=" - ")
+                print(info(thisAuthor), end=" ")
+
                 # Add Quote to JSON
                 self.jh.addQuote(thisQuote, thisAuthor, thisCtx)
                 found=True
@@ -444,5 +453,5 @@ class DQMClient(discord.Client):
         if(found):
           break
     print("")
-  # End of __fetchAllQuotes()
+  # End of fetchAllQuotes()
 # End of DQMClient

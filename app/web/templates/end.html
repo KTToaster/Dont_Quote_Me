@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block bgGradient %}end-gradient{% endblock %}
+{% block content %}
+{% include "blocks/title.html" %}
+<main class="row h-100 text-center">
+  <div class="col-4 podium-box">
+    {% for score in scoreboard %}
+    <div class="w-100 score-box score-entry" style="opacity: 0;">
+      <p class="scoreboard-text lead">{{scoreboard[score]}}</p>
+      <img src="{{url_for('static', filename='images/' + score + '.jpg')}}" class="podium-image {{score.key}}" id="{{score.key}}">
+    </div>
+    {% endfor %}
+  </div>
+  <div class="col-4 podium-box lead">
+    - Winner -
+    <img src="{{url_for('static', filename='images/'+ scoreboard|first +'.jpg')}}" class="Winner" id="Winner" style="opacity: 0;">
+  </div>
+</main> 
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    let entries = document.querySelectorAll(".score-entry");
+    let winner = document.getElementById("Winner");
+
+    let delay = 750;
+
+    // Reveal scores one-by-one
+    entries.forEach((entry, index) => {
+      let reverseIndex = entries.length - 1 - index;
+      if(reverseIndex == 2){
+        delay *= 1.2; 
+      }
+      if(reverseIndex == 0){
+        delay *= 1.2;
+      }
+      setTimeout(() => {
+        entries[reverseIndex].style.transition = "opacity 0.5s ease-in";
+        entries[reverseIndex].style.opacity = 1;
+      }, index * delay);
+    });
+
+    // Bounce in winner after all scores are shown
+    const totalDelay = entries.length * delay
+    setTimeout(() => {
+      winner.style.opacity = 1;
+      winner.style.animation = "bounceIn 0.8s ease";
+      confetti({
+        particleCount: 150,
+        spread: 70,
+        origin: { y: 0.6 }
+      });
+    }, totalDelay);
+  });
+</script>
+{% endblock %}

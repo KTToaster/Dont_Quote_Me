@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+  <head>
+    <!--Basic Header-->
+    {% include "/blocks/head.html" %} 
+    <!--Additional Header Details-->
+    {% block customHeader %}{% endblock %}
+  </head>
+  <body class="c-container {% block bgGradient %}{% endblock %}">
+    {% block content %}{% endblock %}
+
+    <!--<button id="audio-controller" onclick="disableSound()">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Speaker_Icon.svg/500px-Speaker_Icon.svg.png?20190828181118">
+    </button>-->
+
+    <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+    {% block scripts %}{% endblock %}
+  </body>
+  
+</html>

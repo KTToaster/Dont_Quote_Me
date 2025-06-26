@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block bgGradient %}game-gradient{% endblock %}
+
+{% block content %}
+{% include "blocks/title.html" %}
+<main class="row h-100 text-center">
+  <div class="col-4 quote-box">
+    <img src="{{url_for('static', filename='images/Kian.jpg')}}" class="quotee-image" id="kia">
+    <div id="ballot-kian"></div>
+  </div>
+  <!--The Quote-->
+  <div class="col-4 quote-box">
+    <div id="quote-space">
+      <h1 class="quote w-100" id="quote" style="opacity: 0;">"{{quote["Quote"]}}"</h1>
+      
+    </div>
+    <div class="w-100">
+      <div class="voter-image-box w-100">
+        <img src="{{url_for('static', filename='images/Connor.jpg')}}" class="voter-image Connor" id="Connor">
+        <img src="{{url_for('static', filename='images/Eloise.jpg')}}" class="voter-image Eloise" id="Eloise">
+        <img src="{{url_for('static', filename='images/Hannah.jpg')}}" class="voter-image Hannah" id="Hannah">
+        <img src="{{url_for('static', filename='images/Jack.jpg')}}" class="voter-image Jack" id="Jack">
+        <img src="{{url_for('static', filename='images/Minty.jpg')}}" class="voter-image Minty" id="Minty">
+        <img src="{{url_for('static', filename='images/Niall.jpg')}}" class="voter-image Niall" id="Niall">
+        <img src="{{url_for('static', filename='images/Ramiro.jpg')}}" class="voter-image Ramiro" id="Ramiro">
+      </div><br>&nbsp;<br>
+      <div class="continue-space" id="continue-space">
+        <button onclick="revealAnswer()" class="btn btn-lg btn-secondary">Reveal Answer</button>
+      </div>
+    </div>    
+  </div>
+  <!--Zach's Face-->
+  <div class="col-4 quote-box">
+    <img src="{{url_for('static', filename='images/Zach.jpg')}}" class="quotee-image" id="zac">
+    <div id="ballot-zach"></div>
+  </div>
+</main> 
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Enable dragging on all voter images using IDs
+  document.querySelectorAll('.voter-image').forEach(img => {
+    img.setAttribute('draggable', true);
+    img.setAttribute('id', img.classList[1]);
+
+    img.addEventListener('dragstart', (e) => {
+      e.dataTransfer.setData('text/plain', e.target.id);
+    });
+  });
+
+  const dropZones = ['ballot-kian', 'ballot-zach'];
+
+  dropZones.forEach(zoneId => {
+    const zone = document.getElementById(zoneId);
+
+    zone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      zone.classList.add('drag-over');
+    });
+
+    zone.addEventListener('dragleave', () => {
+      zone.classList.remove('drag-over');
+    });
+
+    zone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      zone.classList.remove('drag-over');
+
+      const voterId = e.dataTransfer.getData('text/plain');
+      const img = document.getElementById(voterId);
+
+      if (img) {
+        zone.appendChild(img);
+      }
+    });
+  });
+
+  function revealAnswer(){
+    // Reveal Answer
+    let quoteSpace = document.getElementById("quote-space");
+    quoteSpace.innerHTML = `<h1 class="quote w-100" id="quote">"{{quote["Quote"]}}"</h1><h1 class="quote w-100" id="answer" style="color: #ff8243; opacity: 0;">- {{quote["Player"]}} -</h1>`
+    console.log(`{{quote["Context"]}}`)
+  
+    let answer = document.getElementById("answer") 
+    answer.style.opacity = 1;
+    answer.style.animation = "bounceIn 0.3s ease";
+      
+    if(`{{quote["Context"]}}` != ''){
+      quoteSpace.innerHTML += `<p class="lead" id="context" style="opacity:0;">({{quote["Context"]}})</p>`;
+      setTimeout(() => {
+        let context = document.getElementById("context") 
+        context.style.opacity = 1;
+        context.style.animation = "bounceIn 0.3s ease";
+      }, 1000);
+    }
+    if(`{{quote["Player"]}}` == "Kian"){
+      kia = document.getElementById("kia");
+      kia.style.animation = "salt-shake 0.8s ease"
+      kia.offsetHeight;
+    }else{
+      zac = document.getElementById("zac");
+      zac.style.animation = "salt-shake 0.8s ease"
+      zac.offsetHeight;
+    }
+      
+    // Update Scores
+    let scores = {{scoreboard | safe}};
+    let kBallot = document.getElementById("ballot-kian");
+    let zBallot = document.getElementById("ballot-zach");
+    for(var player in scores){
+      if(`{{quote["Player"]}}` == "Kian" && kBallot.contains(document.getElementById(player))){
+        scores[player] +=1;
+      }else if(zBallot.contains(document.getElementById(player))){
+        scores[player] +=1;
+      }
+    }
+    scores = JSON.stringify(scores)
+
+    // Update Buttons
+    let buttonSpace = document.getElementById("continue-space");
+    buttonSpace.innerHTML= `
+      <a href="{{url_for('roundRoute')}}?s=${encodeURIComponent("{{s}}")}&c=${encodeURIComponent("{{c}}")}&sb=${encodeURIComponent(scores)}" class="btn btn-lg btn-secondary">Next Round</button>
+      <a href="{{url_for('endRoute')}}?sb=${encodeURIComponent(scores)}" class="btn btn-lg btn-danger">End Game</button>`;
+  }
+
+  // Generate a random hex color
+  function getRandomColor() {
+    return '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
+  }
+
+  // Apply the random color to a CSS variable
+  document.documentElement.style.setProperty('--random-color', getRandomColor());
+
+  document.addEventListener("DOMContentLoaded", () =>{
+    let quote = document.getElementById("quote") 
+    quote.style.opacity = 1;
+    quote.style.animation = "bounceIn 0.8s ease";
+  });
+</script>
+{% endblock %}
