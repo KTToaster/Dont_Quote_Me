@@ -1,10 +1,10 @@
 ## IMPORTS ##
 from quart import Quart, render_template, request, redirect, url_for
-from core.JSONHandler import *
+from data.JSONManager import *
 from bot.DQMClient import DQMClient
 import discord
 import json
-from core.colouring import *
+from colouring import *
 import asyncio
 
 class WebServer():
@@ -31,7 +31,7 @@ class WebServer():
     async def setupHostRoute(retry:bool=False) -> str:
       servers = {}
       channels = {}
-      known = JSONHandler.fetchJSON(SETTINGSFILE)
+      known = JSONHandler.fetchJSON(self.FILES["settings"])
       # Fetch List of Servers
       for server in known.keys():
         try:
@@ -83,7 +83,7 @@ class WebServer():
         return False
     
       # Check Server Exists
-      known = JSONHandler.fetchJSON(SETTINGSFILE)
+      known = JSONHandler.fetchJSON(self.FILES["settings"])
       if(str(server) not in known.keys()):
         print(error("Invalid Server"))
         return False

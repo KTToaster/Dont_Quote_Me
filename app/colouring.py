@@ -9,4 +9,4 @@ def info(message:str):
 def error(message:str):
   return colored(message, "red")
 def warning(message:str):
-  return colored(message, "orange")
+  return colored(message, "yellow")

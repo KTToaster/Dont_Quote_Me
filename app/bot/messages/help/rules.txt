@@ -1,8 +1,8 @@
 **Player Rules**
 `!DQM /add player [Name]` - Adds a Person to the list of people that can be quoted.
 `!DQM /remove player [Name]` - Removes a Person from the list of people that can be quoted.
-`!DQM /add alias [Name] [Alias] [Alias]...` - Replaces the listed aliases with the Name specified.  
-`!DQM /remove alias [Name] [Alias] [Alias]...` - Removes the listed aliases from the Name specified.
+`!DQM /add alias [Name] [Alias]...` - Replaces the listed aliases with the Name specified.  
+`!DQM /remove alias [Name] [Alias]...` - Removes the listed aliases from the Name specified.
 
 **Contextual Rules**
 `!DQM /set quoteChannel [Channel]` - Sets the channel to take quotes from.

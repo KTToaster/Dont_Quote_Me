@@ -1,5 +1,4 @@
 # Bot Roadmap
-- [ ] Migrate JSON to RDBMS
 - [ ] Migrate Bot to Dedicated Server
 - [ ] Implement Least Privilege
 - [ ] Filter Multiple Quotes
@@ -7,11 +6,18 @@
 - [ ] Better Quote Finding
 - [ ] Add Alias Via Lists
 - [ ] Store Alias Presets
+- [ ] Store Player List Presets
 - [ ] Add More Gamemodes
 - [ ] Optimisation
+- [ ] Remove Case Sensitivity from Adding Aliases
 - [ ] Allow for Multiple Quotes Channels
 - [ ] Better help commands
+- [ ] Better Round Messages
 - [ ] Site Link commands
+- [ ] In-Image Quote Recognition
+- [ ] Display Quoter
+- [ ] Display Quoted Time & Date
+- [ ] Store Last Session Details
 - [ ] Legal Side (Copyright etc.)
 - [ ] Public Access
 - [ ] Monetisation (Maybe)
@@ -22,6 +28,7 @@
 
 # Web Roadmap
 - [ ] Better Variable Storage (Server, Channel, Scoreboard)
+- [ ] Modify Active Flag
 - [ ] Minor HTML changes
 - [ ] Add Rules Page
 - [ ] Add SFX

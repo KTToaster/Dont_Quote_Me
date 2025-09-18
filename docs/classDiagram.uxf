@@ -1,0 +1,48 @@
+<diagram program="umletino" version="15.1"><zoom_level>13</zoom_level><help_text>Space for diagram notes</help_text><element><id>UMLClass</id><coordinates><x>338</x><y>237</y><w>273</w><h>260</h></coordinates><panel_attributes>&lt;&lt;SettingsMaster&gt;&gt;
+Package::bot
+--
+-id: Long
+
+--
+
+
+--
+Responsibilities
+- Handles &amp; Responds to Messages
+That changes the settings of a DQM
+Guild.
+- Updates appropriate JSON Files
+With Setting Changes.</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>832</x><y>679</y><w>273</w><h>247</h></coordinates><panel_attributes>&lt;&lt;GameMaster&gt;&gt;
+Package::bot
+--
+-id: Long
+
+--
+
+
+--
+Responsibilities
+- Handles &amp; Responds to Messages
+That further a Game of DQM.</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>1313</x><y>237</y><w>273</w><h>247</h></coordinates><panel_attributes>&lt;&lt;Scraper&gt;&gt;
+Package::bot
+--
+-id: Long
+
+--
+#Operation(i: int): int
+
+--
+Responsibilities
+- Handles Scraping Messages 
+- Updates Appropriate JSON Files
+With new Messages.</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>832</x><y>237</y><w>273</w><h>247</h></coordinates><panel_attributes>&lt;&lt;DQMClient&gt;&gt;
+Package::bot
+--
+
+--
+
+--
+Responsibilities
+- Handles Connections to Discord 
+Guilds and routes messages to the
+Appropriate Master.</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>1092</x><y>367</y><w>247</w><h>39</h></coordinates><panel_attributes>lt=&lt;&lt;&lt;&lt;-</panel_attributes><additional_attributes>170;10;10;10</additional_attributes></element><element><id>Relation</id><coordinates><x>598</x><y>367</y><w>260</w><h>39</h></coordinates><panel_attributes>lt=&lt;&lt;&lt;&lt;-</panel_attributes><additional_attributes>10;10;180;10</additional_attributes></element><element><id>Relation</id><coordinates><x>949</x><y>471</y><w>39</w><h>234</h></coordinates><panel_attributes>lt=&lt;&lt;&lt;&lt;-</panel_attributes><additional_attributes>10;160;10;10</additional_attributes></element></diagram>

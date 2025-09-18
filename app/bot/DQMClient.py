@@ -1,7 +1,7 @@
 ## IMPORTS ##
 import discord
-from core.colouring import *
-from core.JSONHandler import JSONHandler
+from colouring import *
+from data.JSONManager import JSONHandler
 from datetime import datetime
 import re
 
