@@ -11,7 +11,9 @@ DEFAULT_PLAYERS={}  # The JSON a Players file should have by default
 class PlayerHandler(PresetHandler):
   """Class to Handle interactions with the Player Files for a specified guild
   """
-  
+  ## STATIC VALUES ##
+  DEFAULT_CONTENT = DEFAULT_PLAYERS
+
   ## DYNAMIC VALUES ##
   DIRECTORY:str             # Holds the Directory all the guild's player files are stored in.
   FILEPATH:str              # Holds the Filepath of the main file.

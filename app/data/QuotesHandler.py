@@ -31,6 +31,9 @@ class Quote:
 class QuotesHandlerA(FileHandler):
   """Class to handle interactions with the quotes files for a specified guild
   """
+  ## STATIC VALUES ##
+  DEFAULT_CONTENT = DEFAULT_QUOTES
+
   ## DYNAMIC VALUES ##
   DIRECTORY:str                     # Holds the Directory all the guild's Quotes files are stored in.
   ALLPATH:str                       # Holds the Filepath of all quotes in the guild.

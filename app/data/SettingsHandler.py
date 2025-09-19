@@ -15,6 +15,8 @@ DEFAULT_SETTINGS={"Rounds":0, # The JSON a Settings file should have by default
 class SettingsHandler(PresetHandler):
   """Class to Handle interactions with the Settings Files for a specified guild 
   """
+  ## STATIC VALUES ##
+  DEFAULT_CONTENT = DEFAULT_SETTINGS
 
   ## DYNAMIC VALUES ##
   DIRECTORY:str             # Holds the Directory all the guild's settings files are stored in.

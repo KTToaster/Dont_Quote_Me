@@ -17,6 +17,8 @@ DEFAULT_SESSIONDETAILS={"Active":False, # The JSON a Session file should have by
 class SessionHandler(FileHandler):
   """Class to handle interactions with the session files for a specified guild
   """
+  ## STATIC VALUES ##
+  DEFAULT_CONTENT = DEFAULT_SESSIONDETAILS
   
   ## DYNAMIC VALUES ##
   FILEPATH:str              # Holds the Filepath of the main file.

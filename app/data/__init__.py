@@ -17,10 +17,11 @@ MAX_SESHANDLERS = 256 # The Maximum number of SessionHandlers to Cache
 MAX_SETHANDLERS = 128 # The Maximum number of SettingsHandlers to Cache
 
 ## CLASSES ## 
-class FileHandler():
+class FileHandler(ABC):
   """Parent Class for The Handler Objects.
   """
   ## STATIC VALUES ##
+  
   DEFAULT_CONTENT:dict  # The JSON the Handler's file should have by default
   
   ## DYNAMIC VALUES ##
@@ -50,7 +51,7 @@ class FileHandler():
     """Resets the cache to the default settings
     Does not save to the related JSON file. saveCache() must be invoked for non-volatile changes.
     """
-    self.cache = DEFAULT_CONTENT
+    self.cache = self.DEFAULT_CONTENT
   # End of reset()
   
   ## PRIVATE METHODS ##
@@ -65,8 +66,8 @@ class FileHandler():
       data = json.loads(f.read())
       # Fill with defaults if the file is new
       if(data == None):
-        data = DEFAULT_CONTENT
-        self.__write(DEFAULT_CONTENT)
+        data = self.DEFAULT_CONTENT
+        self.__write(self.DEFAULT_CONTENT)
       
       # Caching
       if(cacheData):
@@ -128,7 +129,7 @@ class PresetHandler(FileHandler):
     return response
   # End of getPreset()
   
-   def savePreset(self, preset:int=None) -> None:
+  def savePreset(self, preset:int=None) -> None:
     """Saves the current settings to a preset file. 
     Args:
       preset (int, optional): The preset number to overwrite. Defaults to None, creating a new preset, if possible.
