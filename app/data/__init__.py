@@ -21,7 +21,6 @@ class FileHandler(ABC):
   """Parent Class for The Handler Objects.
   """
   ## STATIC VALUES ##
-  
   DEFAULT_CONTENT:dict  # The JSON the Handler's file should have by default
   
   ## DYNAMIC VALUES ##
@@ -93,6 +92,9 @@ class FileHandler(ABC):
 class PresetHandler(FileHandler):
   """Parent class for Handler Objects that allow for Presets
   """
+  ## DYNAMIC VALUES ##
+  presetCount:int # Holds the current number of presets made. Defaults to 0.
+
   def getPresetCount(self) -> int:
     """Returns the number of current player presets there are for the guild
     Returns:

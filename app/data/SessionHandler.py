@@ -20,10 +20,6 @@ class SessionHandler(FileHandler):
   ## STATIC VALUES ##
   DEFAULT_CONTENT = DEFAULT_SESSIONDETAILS
   
-  ## DYNAMIC VALUES ##
-  FILEPATH:str              # Holds the Filepath of the main file.
-  cache:dict[str, any]|None # Holds the current settings in memory until they need to be written
-  
   ## CONSTRUCTOR ##
   def __init__(self, gid:str):
     """Creates a SessionHandler Object

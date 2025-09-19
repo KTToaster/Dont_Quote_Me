@@ -15,11 +15,8 @@ class PlayerHandler(PresetHandler):
   DEFAULT_CONTENT = DEFAULT_PLAYERS
 
   ## DYNAMIC VALUES ##
-  DIRECTORY:str             # Holds the Directory all the guild's player files are stored in.
-  FILEPATH:str              # Holds the Filepath of the main file.
-  presetCount:int           # Holds the current number of presets made. Defaults to 0.
-  cache:dict[str, any]|None # Holds the current player info in memory until they need to be written
-  
+  DIRECTORY:str # Holds the Directory all the guild's player files are stored in.
+   
   ## CONSTRUCTOR ##
   def __init__(self, gid:str):
     """Creates a PlayerHandler Object
