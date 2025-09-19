@@ -2,7 +2,7 @@
 import json
 from data import *
 from datetime import datetime
-from data.QuotesHandler import QuotesHandler
+from data.QuotesHandler import *
 from data.PlayerHandler import PlayerHandler
 from data.SettingsHandler import SettingsHandler
 
@@ -60,12 +60,12 @@ class SessionHandler(FileHandler):
   # End of isActive()
 
   ## MUTATORS ##
-  def incrementRound(self, settings:SettingsHandler, quotes:QuotesHandler) -> tuple[str, str]:
+  def incrementRound(self, settings:SettingsHandler, quotes:CurrQuotesHandler) -> tuple[str, str]:
     """Increments the current round and handles the associated functions
     Does not save to the related JSON file. saveCache() must be invoked for non-volatile changes.
     Args:
       settings (SettingsHandler): The Settings Handler for the corresponding guild
-      quotes (QuotesHandler): The Quotes Handler for the corresponding guild
+      quotes (CurrQuotesHandler): The Quotes Handler for the corresponding guild
     Returns:
       tuple[str,str]: A Response Code, indicating either an error, Next Round (Round Number) or End Case;\n
       A return message, which can be used to respond to the user.

@@ -28,7 +28,7 @@ class Quote:
   Player:str
 # End of Quote
 
-class QuotesHandlerA(FileHandler):
+class AllQuotesHandler(FileHandler):
   """Class to handle interactions with the quotes files for a specified guild
   """
   ## STATIC VALUES ##
@@ -43,7 +43,7 @@ class QuotesHandlerA(FileHandler):
   
   ## CONSTRUCTOR ##
   def __init__(self, gid:str):
-    """Creates a QuotesHandler Object
+    """Creates an AllQuotesHandler Object
     Args:
       gid (str): The Guild ID the Quotes files are attached to
     """
@@ -197,8 +197,8 @@ class QuotesHandlerA(FileHandler):
     with open(filePath, "w") as f:
       f.write(json.dumps(obj))
   # End of __write()
-# End of QuotesHandlerA
+# End of AllQuotesHandler
 
-class QuotesHandlerC(FileHandler):
+class CurrQuotesHandler(FileHandler):
   pass
-# End of QuotesHandlerC
+# End of CurrQuotesHandler

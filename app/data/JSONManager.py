@@ -8,7 +8,7 @@ import random
 import re
 from data import *
 from data.PlayerHandler import PlayerHandler
-from data.QuotesHandler import QuotesHandler
+from data.QuotesHandler import *
 from data.SessionHandler import SessionHandler
 from data.SettingsHandler import SettingsHandler
 from datetime import datetime
