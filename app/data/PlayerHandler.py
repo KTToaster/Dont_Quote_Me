@@ -1,8 +1,5 @@
 ## IMPORTS ##
-import json
 from data import *
-from os import listdir
-from os.path import isfile
 
 ## CONSTANTS ##
 DEFAULT_PLAYERS={}  # The JSON a Players file should have by default
@@ -38,7 +35,7 @@ class PlayerHandler(PresetHandler):
       str | None: The formatted string containing all relevant information about a player. Returns None if the player does not exist.
     """
     if self.cache == None:
-      self.read()
+      self.__read()
 
     if name not in self.cache.keys():
       return None
@@ -61,7 +58,7 @@ class PlayerHandler(PresetHandler):
     """
     name = name.title()
     if self.cache == None:
-      self.read()
+      self.__read()
     if name in self.cache.keys():
       return ERROR_IND, "Player Already Exists"
     self.cache[name] = [name]
@@ -81,7 +78,7 @@ class PlayerHandler(PresetHandler):
     name = name.title()
     alias = alias.title()
     if self.cache == None:
-      self.read()
+      self.__read()
     if name not in self.cache.keys():
       return ERROR_IND, "Player Doesn't Exist."
     for player in self.cache.keys():
@@ -102,7 +99,7 @@ class PlayerHandler(PresetHandler):
     """
     name = name.title()
     if self.cache == None:
-      self.read()
+      self.__read()
     if name not in self.cache.keys():
       return ERROR_IND, "Player doesn't exist."
     self.cache.pop(name)
@@ -145,7 +142,7 @@ class PlayerHandler(PresetHandler):
       A return message, which can be used to respond to the user.
     """
     if self.cache == None:
-      self.read()
+      self.__read()
 
     name = name.title()
     if name == "":

@@ -1,5 +1,5 @@
 ## CONSTANTS ##
-from abc import abstractmethod, ABC
+from abc import ABC
 import json
 from os import listdir
 from os.path import isfile
@@ -117,9 +117,9 @@ class PresetHandler(FileHandler):
     # Retrieve preset info as a JSON object
     presetInfo = None
     if preset == None:
-      presetInfo = self.read()
+      presetInfo = self.__read()
     elif isfile(self.DIRECTORY + f"/preset_{preset}"):
-      presetInfo = self.read(False, self.DIRECTORY+f"/preset_{preset}")
+      presetInfo = self.__read(False, self.DIRECTORY+f"/preset_{preset}")
     else:
       return "Preset Could Not Be Found."
     
@@ -138,7 +138,7 @@ class PresetHandler(FileHandler):
     """
     # Loads Data To Cache
     if(self.cache == None):
-      self.read()
+      self.__read()
 
     # Construct filename
     presetPath = self.DIRECTORY + "/preset_"

@@ -1,9 +1,7 @@
 ## IMPORTS ##
-import json
 from data import *
 from datetime import datetime
 from data.QuotesHandler import *
-from data.PlayerHandler import PlayerHandler
 from data.SettingsHandler import SettingsHandler
 
 ## CONSTANTS ##
@@ -39,7 +37,7 @@ class SessionHandler(FileHandler):
     """
     # Creates a cache if none exists
     if(self.cache == None):
-      self.read()
+      self.__read()
 
     # Checks for activity
     if(not(self.cache["Active"])):
@@ -54,7 +52,7 @@ class SessionHandler(FileHandler):
     """
     # Creates a cache if none exists
     if(self.cache == None): 
-      self.read()
+      self.__read()
     
     return self.cache["Active"]
   # End of isActive()
@@ -72,7 +70,7 @@ class SessionHandler(FileHandler):
     """
     # Load to cache if required
     if(self.cache == None):
-      self.read()
+      self.__read()
     
     # Check there is a round to increment
     if(not(self.cache["Active"])):
@@ -103,7 +101,7 @@ class SessionHandler(FileHandler):
     """
     # Creates a cache if none exists
     if(self.cache == None):
-      self.read()
+      self.__read()
 
     # Determines user action based on how "Active" changes
     if(active == self.cache["Active"] == True): # Both Active

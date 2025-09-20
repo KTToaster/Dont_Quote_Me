@@ -1,9 +1,6 @@
 ## IMPORTS ##
 import datetime
-import json
 from data import *
-from os import listdir
-from os.path import isfile
 
 ## CONSTANTS ##
 DEFAULT_SETTINGS={"Rounds":0, # The JSON a Settings file should have by default 
@@ -42,7 +39,7 @@ class SettingsHandler(PresetHandler):
     """
     # Creates a cache if none exists
     if(self.cache == None):
-      self.read()
+      self.__read()
     return(self.cache["Rounds"])
   # End of getRounds()
 
@@ -52,7 +49,7 @@ class SettingsHandler(PresetHandler):
       int: The Channel to scrape for quotes
     """
     if(self.cache == None):
-      self.read()
+      self.__read()
     return(self.cache["Channel"])
   # End of getQuotesChannel()
 
@@ -63,7 +60,7 @@ class SettingsHandler(PresetHandler):
     """ 
     # Creates a cache if none exists
     if(self.cache == None):
-      self.read()
+      self.__read()
     return(self.cache["From"])
   # End of getFrom()
 
@@ -74,7 +71,7 @@ class SettingsHandler(PresetHandler):
     """
     # Creates a cache if none exists
     if(self.cache == None):
-      self.read()
+      self.__read()
     return(self.cache["To"])
   # End of getTo()
 
@@ -88,7 +85,7 @@ class SettingsHandler(PresetHandler):
     """
     # Creates a cache if none exists
     if(self.cache == None):
-      self.read()
+      self.__read()
     self.cache["Rounds"] = rounds
   # End of setRounds()
 
@@ -100,7 +97,7 @@ class SettingsHandler(PresetHandler):
     """
     # Creates a cache if none exists
     if(self.cache == None):
-      self.read()
+      self.__read()
     self.cache["Channel"] = channel
   # End of setQuotesChannel()
 
@@ -118,7 +115,7 @@ class SettingsHandler(PresetHandler):
     
     # Creates a cache if none exists
     if(self.cache == None):
-      self.read()
+      self.__read()
     self.cache["From"] = date
   # End of setFrom()
 
@@ -136,7 +133,7 @@ class SettingsHandler(PresetHandler):
 
     # Creates a cache if none exists
     if(self.cache == None):
-      self.read()
+      self.__read()
     self.cache["To"] = date
   # End of setTo()
 # End of settingsHandler
