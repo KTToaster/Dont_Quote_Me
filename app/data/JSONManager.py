@@ -12,7 +12,7 @@ class JSONManager():
   """Class to Handle the connections with the bot and the file handlers
   """
   ## STATIC VALUES ##
-  TIMEOUT_SECS = 1800               # (constant) The amount of time, in seconds, before a cache is considered stale
+  TIMEOUT_SECS = 1800                   # (constant) The amount of time, in seconds, before a cache is considered stale
 
   ## DYNAMIC VALUES ##
   __cache:OrderedDict[int, FileHandler] # Holds the list of the objects with currently-open caches, in the key-value pair guild_id:FileHandler
@@ -32,6 +32,12 @@ class JSONManager():
 
   ## PUBLIC METHODS ##
   def get(self, gid:int) -> FileHandler:
+    """Returns a FileHandler for a given guild ID
+    Args:
+      gid (int): The ID of the guild to return the FileHandler for
+    Returns:
+      FileHandler: The associated FileHandler
+    """
     if(gid in self.__cache.keys()):
       self.__cache.move_to_end(gid)
     else:
@@ -42,6 +48,13 @@ class JSONManager():
   # End of get()
 
   def cacheObj(self, gid:int) -> tuple[str,str]:
+    """Manually Caches an object for a given guild ID
+    Args:
+      gid (int): The ID of the guild to cache a FileHandler for.
+    Returns:
+      tuple[str,str]: A Response Code, indicating either a warning, or success;\n
+      A return message, which can be used to respond to the user.
+    """
     if(gid in self.__cache.keys()):
       return WARNING_IND, "Object already cached."
     self.__cache[gid] = self.datatype(gid)
@@ -50,6 +63,13 @@ class JSONManager():
   # End of cacheObj()
 
   def uncacheObj(self, gid:int) -> tuple[str,str]:
+    """Manually Uncaches an object for a given guild ID
+    Args:
+      gid (int): The ID of the guild to uncache a FileHandler for. 
+    Returns:
+      tuple[str,str]: A Response Code, indicating either a warning, or success;\n
+      A return message, which can be used to respond to the user.
+    """
     if(gid in self.__cache.keys()):
       self.__cache.pop(gid)
       return SUCCESS_IND, "Object removed successfully."
