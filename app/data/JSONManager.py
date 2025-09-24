@@ -1,16 +1,10 @@
 ## IMPORTS ##
 from collections import OrderedDict
-import discord
-import os
-import os.path as path
-import json
-import random
-import re
 from data import *
-from data.PlayerHandler import PlayerHandler
+from data.PlayerHandler import *
 from data.QuotesHandler import *
-from data.SessionHandler import SessionHandler
-from data.SettingsHandler import SettingsHandler
+from data.SessionHandler import *
+from data.SettingsHandler import *
 from datetime import datetime
 
 ## CLASSES ##
@@ -21,15 +15,13 @@ class JSONManager():
   TIMEOUT_SECS = 1800               # (constant) The amount of time, in seconds, before a cache is considered stale
 
   ## DYNAMIC VALUES ##
-  objects:dict[int, FileHandler]    # (private) Holds the list of all objects, in the key-value pair guild_id:Handler
-  cache:OrderedDict[datetime, int]  # Holds the list of the objects with currently-open caches, in the key-value pair lastAccessed:guild_id
-  CAPACITY:int                      # (constant) The Capacity of the cache
-  datatype:type                     # The datatype to create new objects as 
+  __cache:OrderedDict[int, FileHandler] # Holds the list of the objects with currently-open caches, in the key-value pair guild_id:FileHandler
+  CAPACITY:int                          # (constant) The Capacity of the cache
+  datatype:type                         # The datatype to create new objects as 
 
   ## CONSTRUCTOR ##
   def __init__(self, capacity:int, datatype:type):
-    self.objects = {}
-    self.cache = OrderedDict()
+    self.__cache = OrderedDict()
     self.CAPACITY = capacity
 
     if issubclass(datatype, FileHandler):
@@ -37,27 +29,29 @@ class JSONManager():
     else:
       raise TypeError("datatype must be a subclass of FileHandler")
   # End of __init__()
-  
-  def addObj(self, gid:int) -> tuple[str,str]:
-    self.objects[gid] = self.datatype(gid)
-  # End of addObj()
 
-  def removeObj(self, gid:int) -> tuple[str, str]:
-    pass
-  # End of removeObj()
-
+  ## PUBLIC METHODS ##
   def get(self, gid:int) -> FileHandler:
-    pass
+    if(gid in self.__cache.keys()):
+      self.__cache.move_to_end(gid)
+    else:
+      self.cacheObj(gid)
+      if(self.__cache.__len__() > self.CAPACITY):
+        self.__cache.popitem(False)
+    return self.__cache[gid] 
   # End of get()
 
-  def access(self, gid:int) -> None:
-    pass
-  # End of access()
-
   def cacheObj(self, gid:int) -> tuple[str,str]:
-    pass
+    if(gid in self.__cache.keys()):
+      return WARNING_IND, "Object already cached."
+    self.__cache[gid] = self.datatype(gid)
+    self.__cache.move_to_end(gid)
+    return SUCCESS_IND, "Object cached successfully."
   # End of cacheObj()
 
   def uncacheObj(self, gid:int) -> tuple[str,str]:
-    pass
+    if(gid in self.__cache.keys()):
+      self.__cache.pop(gid)
+      return SUCCESS_IND, "Object removed successfully."
+    return WARNING_IND, "Object not Cached"
   # End of uncacheObj()
