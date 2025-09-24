@@ -42,7 +42,8 @@ class JSONManager():
       self.__cache.move_to_end(gid)
     else:
       self.cacheObj(gid)
-      if(self.__cache.__len__() > self.CAPACITY):
+      if(len(self.__cache.keys()) > self.CAPACITY):
+        self.__cache.items()[0].clearCache(True)
         self.__cache.popitem(False)
     return self.__cache[gid] 
   # End of get()
@@ -62,16 +63,19 @@ class JSONManager():
     return SUCCESS_IND, "Object cached successfully."
   # End of cacheObj()
 
-  def uncacheObj(self, gid:int) -> tuple[str,str]:
+  def uncacheObj(self, gid:int, save:bool=True) -> tuple[str,str]:
     """Manually Uncaches an object for a given guild ID
     Args:
-      gid (int): The ID of the guild to uncache a FileHandler for. 
+      gid (int): The ID of the guild to uncache a FileHandler for.
+      save (bool, optional): Whether to save the cached item before clearing it. Defaults to True.
     Returns:
       tuple[str,str]: A Response Code, indicating either a warning, or success;\n
       A return message, which can be used to respond to the user.
     """
     if(gid in self.__cache.keys()):
+      self.__cache[gid].clearCache(save)
       self.__cache.pop(gid)
       return SUCCESS_IND, "Object removed successfully."
     return WARNING_IND, "Object not Cached"
   # End of uncacheObj()
+# End of JSONManager
