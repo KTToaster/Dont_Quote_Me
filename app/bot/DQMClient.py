@@ -1,29 +1,38 @@
 ## IMPORTS ##
 import discord
 from colouring import *
-from data.JSONManager import JSONHandler
+from bot import *
+from data import *
+from data.JSONManager import *
 from datetime import datetime
 import re
 
-## CONSTANTS ##
-GENHELPFILE="./bot/messages/help/general.txt"
-LISTHELPFILE="./bot/messages/help/list.txt"
-RULEHELPFILE="./bot/messages/help/rules.txt"
-INVALIDHELPFILE="./bot/messages/help/invalid.txt"
-
 ## CLASSES ##
 class DQMClient(discord.Client):
-  ## VALUES ##
-  channel=None  # Holds The Channel This Client is Operating In
-  guild=None    # Holds The Guild This Client is Operating In
-  lastQuote={}  # Holds The Last Quote
-  jh=None       # Holds The JSON-Handling Object
+  ## DYNAMIC VALUES ##
+  lastQuotes:dict[int, Quote] # The last quote for each server 
+  playerManager:JSONManager   # The JSONManager that handles the interactions between the Client and the PlayerHandlers
+  quoteManagerC:JSONManager   # The JSONManager that handles the interactions between the Client and the CurrQuotesHandlers
+  quoteManagerA:JSONManager   # The JSONManager that handles the interactions between the Client and the AllQuotesHandlers
+  sessionManager:JSONManager  # The JSONManager that handles the interactions between the Client and the SessionHandlers
+  settingsManager:JSONManager # The JSONManager that handles the interactions between the Client and the SettingsHandlers
+
+  ## CONSTRUCTOR ##
+  def __init__(self, intents:discord.Intents, **options:any):
+    super().__init__(intents, **options)
+    self.lastQuotes={}
+    self.playerManager=JSONManager(MAX_PLAHANDLERS, PlayerHandler)
+    self.quoteManagerC=JSONManager(MAX_QUOHANDLERS, CurrQuotesHandler)
+    self.quoteManagerA=JSONManager(MAX_QUOHANDLERS, AllQuotesHandler)
+    self.sessionManager=JSONManager(MAX_SESHANDLERS, SessionHandler)
+    self.settingsManager=JSONManager(MAX_SETHANDLERS, SettingsHandler)
+  # End of __init__()
+
 
   ## PUBLIC METHODS ##
   async def on_ready(self) -> None:
     """Code for when the bot is active
     """
-    JSONHandler.clearActive()
     print(f"{self.user}", end=" ")
     print(success("Online"))
   # End of on_ready()
@@ -32,21 +41,17 @@ class DQMClient(discord.Client):
   async def on_message(self, message:discord.message.Message) -> None:
     """Code for when a message is received
     Args:
-        message (discord.message.Message): the received message
+      message (discord.message.Message): the received message
     """
+    # Ignore Own Messages
     if(message.author==self.user):
       return
+    # Only Respond to messages with the !DQM Prefix
     if(message.content.upper().startswith("!DQM")):
       print(f"{info(message.author)}\n{message.content}\n")
-      
-      if(self.channel == None):
-        self.channel=message.channel
-      if(self.guild == None):
-        self.guild=message.guild
-      if(self.jh == None):
-        self.jh=JSONHandler(self.guild)
 
-      await self.__processMessage(message.content)
+    # Process Message
+    await self.__processMessage(message.content)
   # End of on_message()
 
 
@@ -54,79 +59,41 @@ class DQMClient(discord.Client):
   async def __processMessage(self, content:str) -> None:
     """Processes messages
     Args:
-        content (str): The string to process
+      content (str): The string to process
     """
+    # Split into Keywords
     content=content.split(" ")[1:]
-    # No Commands after invocation
+    
+    # No Commands Only Prefix
     if(len(content)==0):
-      await self.__invalid_()
+      # TODO: Respond with Intro Message
       return
-    # Checks for commands after invocation
-    match(content[0].upper().removeprefix("/")):
-      case "HELP":
-        await self.__help_(content)   # Help Command
-        return
-      case "SET":
-        if(self.jh.gameIsActive()):
-          await self.__isRunningError_()
-        else:
-          await self.__set_(content)    # Set Command
-        return
-      case "ADD":
-        if(self.jh.gameIsActive()):
-          await self.__isRunningError_()
-        else:
-          await self.__add_(content)    # Add Command
-        return
-      case "REMOVE":
-        if(self.jh.gameIsActive()):
-          await self.__isRunningError_()
-        else:
-          await self.__remove_(content) # Remove Command
-        return
-      case "LIST":
-        await self.__list_(content)   # List Command
-        return
-      case "CLEAR":
-        if(self.jh.gameIsActive()):
-          await self.__isRunningError_()
-        else:
-          await self.__clear_(content)  # Clear Command
-        return
-      case "START":
-        if(self.jh.gameIsActive()):
-          await self.__isRunningError_()
-        else:
-          await self.__start_()         # Start Command
-        return
-      case "NEXT":
-        if(not self.jh.gameIsActive()):
-          await self.__notRunningError_()
-        else:
-          await self.__next_()         # Start Command
-        return
-      case "END":
-        if(not self.jh.gameIsActive()):
-          await self.__notRunningError_()
-        else:
-          await self.__end_()         # Start Command
-        return
-      case _:
-        await self.__invalid_()
+    
+    """TODO:
+    CHECK FOR GENERAL RESPONSES (HELP etc)
+    IF GENERAL RESPONSE FOUND:
+      RESPOND TO RESPONSE
+
+    CHECK SESSION ACTIVE STATUS
+    IF SESSION IS ACTIVE:
+      SESSIONMASTER.PROCESSMESSAGE()
+    IF SESSION IS INACTIVE:
+      SETTINGSMASTER.PROCESSMESSAGE()
+    """
   # End of __processMessage()
 
 
   async def __help_(self, content:list[str]) -> None:
     """Handles Help Commands 
     Args:
-        content (list[str]): The Tokenised content being handled
+      content (list[str]): The Tokenised content being handled
     """
     # Loads Correct Response
     response=""
-    with open(INVALIDHELPFILE, "r") as f:   # Invalid Query
+    with open(INVALIDCOMMFILE, "r") as f:   # Invalid Query
       response=f.read()
     if(len(content)==1):
-      with open(GENHELPFILE, "r") as f:     # General
+      with open(HELPFILE, "r") as f:     # General
         response=f.read()
     elif(len(content)==2):
       thisToken=content[1]
@@ -453,5 +420,6 @@ class DQMClient(discord.Client):
         if(found):
           break
     print("")
+    
   # End of fetchAllQuotes()
 # End of DQMClient

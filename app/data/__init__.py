@@ -26,7 +26,7 @@ class FileHandler(ABC):
   ## DYNAMIC VALUES ##
   FILEPATH:str              # Holds the Filepath of the file the non-volatile  data is stored in
   cache:dict[str, any]|None # Holds the current settings in memory until they need to be written
-  
+
   ## PUBLIC METHODS ##
   def saveCache(self) -> None:
     """Saves the cache to the current settings file

@@ -31,13 +31,16 @@ class JSONManager():
   # End of __init__()
 
   ## PUBLIC METHODS ##
-  def get(self, gid:int) -> FileHandler:
+  def get(self, gid:int, toCache:bool=True) -> FileHandler:
     """Returns a FileHandler for a given guild ID
     Args:
       gid (int): The ID of the guild to return the FileHandler for
     Returns:
       FileHandler: The associated FileHandler
     """
+    if(not(toCache)):
+      return self.datatype(gid)
+
     if(gid in self.__cache.keys()):
       self.__cache.move_to_end(gid)
     else:

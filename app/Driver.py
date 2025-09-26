@@ -1,6 +1,5 @@
 ## IMPORTS ##
 import discord
-import time
 from bot.DQMClient import DQMClient
 from web.WebServer import *
 from threading import Thread
@@ -15,12 +14,10 @@ client = None
 ## PROCEDURAL METHODS ##
 def __fetchEnvData(filePath:str) -> str:
   """Fetches data from an ENV file
-
   Args:
-      filePath (str): The path to the ENV file
-
+    filePath (str): The path to the ENV file
   Returns:
-      str: the data in the file
+    str: the data in the file
   """
   data = ""
   with open(filePath) as f:
