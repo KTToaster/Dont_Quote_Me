@@ -70,26 +70,52 @@ class DQMClient(discord.Client):
     if(len(content)==0):                    # No Commands Only Prefix  
       channel.send(AUTORESPONSES["INTRO"])
       return
-    if(content[0].upper() == "HELP"):       # Help Commands
-      self.__help_(content, channel)
-      return
+    match(content[0].upper()):
+      case "HELP":       # Help Commands
+        self.__help_(content, channel)
+        return
+      case "LIST":
+        return
 
     # State-Based Commands
     sm:SessionHandler = self.sessionManager.get(channel.guild.id)
     if(sm.isActive):
-      pass
-      # TODO: Match Case for session commands
+      match(content[0].upper()):
+        case "NEXT":    # Next Round
+          pass
+        case "END":     # End Session
+          pass
+        case "START":   # Start Session (Invalid)
+          return
+        case "SET":     # Set Setting (Invalid)
+          return
+        case "ADD":     # Add Player (Invalid)
+          return
+        case "REMOVE":  # Remove Player/Alias (Invalid)
+          return
+        case "CLEAR":   # Clear Aliases/Players (Invalid)
+          return
+        case _:         # Invalid Command
+          return
     else:
+      match(content[0].upper()):
+        case "START":   # Start Session
+          return
+        case "SET":     # Set Setting
+          return
+        case "ADD":     # Add Player
+          return
+        case "REMOVE":  # Remove Player/Alias
+          return
+        case "CLEAR":   # Clear Aliases/Players
+          return
+        case "NEXT":    # Next Round (Invalid)
+          pass
+        case "END":     # End Session (Invalid)
+          return
+        case _:         # Invalid Command
+          return
       self.sessionManager.uncacheObj(channel.guild.id)  # Session is inactive, so is likely not needed
-      # TODO: Match Case for setting commands
-
-    """TODO:
-    CHECK SESSION ACTIVE STATUS
-    IF SESSION IS ACTIVE:
-      SESSIONMASTER.PROCESSMESSAGE()
-    IF SESSION IS INACTIVE:
-      SETTINGSMASTER.PROCESSMESSAGE()
-    """
   # End of __processMessage()
 
 

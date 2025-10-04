@@ -3,7 +3,7 @@
 
 ## CLASSES ##
 class Scraper():
-  """_summary_
+  """Handles Scraping Functions for a DQM Client
   """
   ## STATIC VALUES ##
   
