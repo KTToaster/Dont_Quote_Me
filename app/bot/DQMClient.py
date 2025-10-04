@@ -26,6 +26,7 @@ class DQMClient(discord.Client):
     self.quoteManagerA=JSONManager(MAX_QUOHANDLERS, AllQuotesHandler)
     self.sessionManager=JSONManager(MAX_SESHANDLERS, SessionHandler)
     self.settingsManager=JSONManager(MAX_SETHANDLERS, SettingsHandler)
+    loadAutoResponses()
   # End of __init__()
 
 
@@ -51,29 +52,38 @@ class DQMClient(discord.Client):
       print(f"{info(message.author)}\n{message.content}\n")
 
     # Process Message
-    await self.__processMessage(message.content)
+    await self.__processMessage(message.content, message.channel)
   # End of on_message()
 
 
   ## PRIVATE METHODS ##
-  async def __processMessage(self, content:str) -> None:
+  async def __processMessage(self, content:str, channel:discord.channel.TextChannel) -> None:
     """Processes messages
     Args:
       content (str): The string to process
+      channel (discord.channel): The channel to respond to
     """
     # Split into Keywords
     content=content.split(" ")[1:]
     
-    # No Commands Only Prefix
-    if(len(content)==0):
-      # TODO: Respond with Intro Message
+    # Stateless Commands
+    if(len(content)==0):                    # No Commands Only Prefix  
+      channel.send(AUTORESPONSES["INTRO"])
       return
-    
-    """TODO:
-    CHECK FOR GENERAL RESPONSES (HELP etc)
-    IF GENERAL RESPONSE FOUND:
-      RESPOND TO RESPONSE
+    if(content[0].upper() == "HELP"):       # Help Commands
+      self.__help_(content, channel)
+      return
 
+    # State-Based Commands
+    sm:SessionHandler = self.sessionManager.get(channel.guild.id)
+    if(sm.isActive):
+      pass
+      # TODO: Match Case for session commands
+    else:
+      self.sessionManager.uncacheObj(channel.guild.id)  # Session is inactive, so is likely not needed
+      # TODO: Match Case for setting commands
+
+    """TODO:
     CHECK SESSION ACTIVE STATUS
     IF SESSION IS ACTIVE:
       SESSIONMASTER.PROCESSMESSAGE()
@@ -83,34 +93,29 @@ class DQMClient(discord.Client):
   # End of __processMessage()
 
 
-  async def __help_(self, content:list[str]) -> None:
+  async def __help_(self, content:list[str], channel:discord.channel.TextChannel) -> None:
     """Handles Help Commands 
     Args:
       content (list[str]): The Tokenised content being handled
     """
     # Loads Correct Response
-    response=""
-    with open(INVALIDCOMMFILE, "r") as f:   # Invalid Query
-      response=f.read()
+    response=AUTORESPONSES["INVALID"]         # Invalid By Default
     if(len(content)==1):
-      with open(HELPFILE, "r") as f:     # General
-        response=f.read()
+      response=AUTORESPONSES["HELP"]          # General Help Response
     elif(len(content)==2):
       thisToken=content[1]
       if(thisToken=="rules"):
-        with open(RULEHELPFILE, "r") as f:  # Rules
-          response=f.read()
+        response = AUTORESPONSES["RULEHELP"]  # Rule-Specific Help Response
       elif(thisToken=="list"):
-        with open(LISTHELPFILE, "r") as f:  # List 
-          response=f.read()
-    await self.channel.send(response)
+        response = AUTORESPONSES["LISTHELP"]  # List-Command Specific Help Response
+    await channel.send(response)
   # End of __help_()
 
 
   async def __set_(self, content:list[str]) -> None:
     """Handles Set Commands
     Args:
-        content (list[str]): The Tokenised content being handled
+      content (list[str]): The Tokenised content being handled
     """
     if(len(content)==3):  # Length Check
       if(content[1].upper()=="QUOTECHANNEL"):                     # Update Quotes Channel
@@ -135,7 +140,7 @@ class DQMClient(discord.Client):
   async def __add_(self, content:list[str]) -> None:
     """Handles Add Commands
     Args:
-        content (list[str]): The Tokenised content being handled
+      content (list[str]): The T"## IMPORTS ##okenised content being handled
     """
     # Add Player
     if(len(content)==3):  # Length Check
