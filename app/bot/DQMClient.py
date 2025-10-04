@@ -82,38 +82,49 @@ class DQMClient(discord.Client):
     if(sm.isActive):
       match(content[0].upper()):
         case "NEXT":    # Next Round
-          pass
+          self.__next_(channel)
+          return
         case "END":     # End Session
-          pass
+          self.__end_(channel)
+          return
         case "START":   # Start Session (Invalid)
-          return
+          pass
         case "SET":     # Set Setting (Invalid)
-          return
+          pass
         case "ADD":     # Add Player (Invalid)
-          return
+          pass
         case "REMOVE":  # Remove Player/Alias (Invalid)
-          return
+          pass
         case "CLEAR":   # Clear Aliases/Players (Invalid)
+          channel.send(AUTORESPONSES["INVACTIVE"])
           return
         case _:         # Invalid Command
+          channel.send(AUTORESPONSES["INVALID"])
           return
     else:
       match(content[0].upper()):
         case "START":   # Start Session
+          # __start_
           return
         case "SET":     # Set Setting
+          # __set_
           return
         case "ADD":     # Add Player
+          # __add_
           return
         case "REMOVE":  # Remove Player/Alias
+          # __remove_
           return
         case "CLEAR":   # Clear Aliases/Players
+          # __clear_
           return
         case "NEXT":    # Next Round (Invalid)
           pass
         case "END":     # End Session (Invalid)
+          channel.send(AUTORESPONSES["INVINACTIVE"])
           return
         case _:         # Invalid Command
+          channel.send(AUTORESPONSES["INVALID"])
           return
       self.sessionManager.uncacheObj(channel.guild.id)  # Session is inactive, so is likely not needed
   # End of __processMessage()
