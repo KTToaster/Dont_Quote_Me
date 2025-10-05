@@ -57,7 +57,7 @@ class DQMClient(discord.Client):
 
 
   ## PRIVATE METHODS ##
-  async def __processMessage(self, content:str, channel:discord.channel.TextChannel) -> None:
+  async def __processMessage(self, content:str, channel:discord.TextChannel) -> None:
     """Processes messages
     Args:
       content (str): The string to process
@@ -67,31 +67,33 @@ class DQMClient(discord.Client):
     content=content.split(" ")[1:]
     
     # Stateless Commands
-    if(len(content)==0):                    # No Commands Only Prefix  
+    if(len(content)==0):  # No Commands Only Prefix  
       channel.send(AUTORESPONSES["INTRO"])
       return
     match(content[0].upper()):
-      case "HELP":       # Help Commands
+      case "HELP":        # Help Commands
         self.__help_(content, channel)
         return
-      case "LIST":
+      case "LIST":        # List Details
         self.__list_(content, channel)
         return
+      case "SAVE":        # Save Preset
+        self.__save_(content, channel)
 
     # State-Based Commands
     sm:SessionHandler = self.sessionManager.get(channel.guild.id)
     if(sm.isActive):
       match(content[0].upper()):
-        case "NEXT":                                        # Next Round
+        case "NEXT":                                                # Next Round
           self.__next_(channel)
           return
-        case "END":                                         # End Session
+        case "END":                                                 # End Session
           self.__end_(channel)
           return
-        case "START" | "SET" | "ADD" | "REMOVE" | "CLEAR":  # Invalid commands (State-Based)
+        case "START" | "SET" | "ADD" | "REMOVE" | "CLEAR" | "LOAD": # Invalid commands (State-Based)
           channel.send(AUTORESPONSES["INVACTIVE"])
           return
-        case _:                                             # Invalid command
+        case _:                                                     # Invalid command
           channel.send(AUTORESPONSES["INVALID"])
           return
     else:
@@ -111,6 +113,9 @@ class DQMClient(discord.Client):
         case "CLEAR":         # Clear Aliases/Players
           self.__clear_(content, channel)
           return
+        case "LOAD":          # Load Preset
+          self.__load_(content, channel)
+          return
         case "NEXT" | "END":  # Invalid commands (State-Based)
           channel.send(AUTORESPONSES["INVINACTIVE"])
           return
@@ -120,7 +125,7 @@ class DQMClient(discord.Client):
   # End of __processMessage()
 
 
-  async def __help_(self, content:list[str], channel:discord.channel.TextChannel) -> None:
+  async def __help_(self, content:list[str], channel:discord.TextChannel) -> None:
     """Handles Help Commands 
     Args:
       content (list[str]): The Tokenised content being handled
@@ -139,64 +144,81 @@ class DQMClient(discord.Client):
   # End of __help_()
 
 
-  async def __set_(self, content:list[str], channel:discord.channel.TextChannel) -> None:
+  async def __set_(self, content:list[str], channel:discord.TextChannel) -> None:
     """Handles Set Commands
     Args:
       content (list[str]): The Tokenised content being handled
     """
     if(len(content)==3):  # Length Check
-      if(content[1].upper()=="QUOTECHANNEL"):                     # Update Quotes Channel
-        # Fetch Specified Channel
-        quotesChannel = None
-        try:
+      match(content[1].upper()):
+        case "QUOTESCHANNEL" | "QUOTECHANNEL":  # Update Quotes Channel
           quotesChannel=self.get_channel(int(content[2][2:-1]))
-        except:
-          self.__invalid_()
-          return
 
-        if(quotesChannel is not None):
-          old=self.jh.setQChannel(content[2])
-          await channel.send(f"**Updated Quotes Channel**\nPrevious Quotes Channel: {old}\nUpdated Quotes Channel: {content[2]}")
-          await quotesChannel.send("I'm here now \>:)")
-          await self.fetchAllQuotes()
-          return
-    await self.__invalid_() # Invalid Use of Set
+          if(quotesChannel is not None):
+            # Update Handler
+            settings:SettingsHandler = self.settingsManager.get(channel.guild.id)
+            old = settings.getQuotesChannel()
+            settings.setQuotesChannel(quotesChannel.id)
+            # TODO: Better response message
+            await channel.send(f"**Updated Quotes Channel**\nPrevious Quotes Channel: {old}\nUpdated Quotes Channel: {content[2]}")
+            await self.fetchAllQuotes()
+            return
+    await self.__invalid_(channel, "set") # Invalid Use of Set
   # End of __set_()
 
 
-  async def __add_(self, content:list[str], channel:discord.channel.TextChannel) -> None:
+  async def __add_(self, content:list[str], channel:discord.TextChannel) -> None:
     """Handles Add Commands
     Args:
-      content (list[str]): The T"## IMPORTS ##okenised content being handled
+      content (list[str]): The Tokenised content being handled
     """
-    # Add Player
-    if(len(content)==3):  # Length Check
-      if(content[1].upper()=="PLAYER"): # Update Player List
-        if(self.jh.addPlayer(content[2])):
-          await channel.send(f"Added Player: **{content[2]}** To the list of players.")
-        else:
-          await channel.send(f"Cannot Add Player: **{content[2]}**, As they already exist.")
-        return
-    # Add Alias
-    elif(len(content)>3):
-      response=''
-      if(content[1].upper()=="ALIAS"): # Update Alias List
-        # Process List of Aliases
-        code = self.jh.addAlias(content[2], ' '.join(content[3:]))
-        if(code == 0):    # Valid Aliases
-          response+=f"Added Alias: **{' '.join(content[3:])}** To the player **{content[2]}**"
-        elif(code == -1): # Invalid Aliases
-          response+=f"\nCould Not Add Alias: **{' '.join(content[3:])}** To the player **{content[2]}**, as a player already has this alias."
-        else:             # Player doesn't exist
-          response+=f"\nCould Not Add Alias: **{' '.join(content[3:])}** To the player **{content[2]}**, as the player doesn't exist."
-        await channel.send(response)
-        return
+    players:PlayerHandler=self.playerManager.get(channel.id)
+
+    if(len(content)>=3):  # Length Check
+      match(content[1].upper()):
+        case "PLAYER" | "PLAYERS":  # Add List of players (Comma Separated)
+          currentName = ""
+          for token in content[2:]:                 # Generate Full Name
+            if(token == "," and currentName != ""): # Add Name to Players
+              response, message = players.addPlayer(currentName[:-1].title())
+              await channel.send(message)
+            else:
+              currentName += token + " "
+          if currentName != "":                     # Catch Last Player Name in list
+            response, message = players.addPlayer(currentName[:-1].title())
+            await channel.send(message)
+          return
+        case "ALIAS" | "ALIASES": # Update Alias List for a specified player
+          playerName = ""
+          if(":" not in content[3:-1]):                       # No Name/Alias Separator Token
+            await self.__invalid_(channel, "ADD")
+            await channel.send("(Incorrect Format)")
+          separatorPos = content.index(":")                   # Find where the Name/Alias Separator is 
+          for token in content[2:separatorPos]:               # Generate Full Name
+            if(token == ":"):
+              playerName = playerName.title()[:-1]  
+              if(players.getPlayerInfo(playerName) == None):  # Check Player Exists
+                await channel.send(f"No Player with the name '{playerName}'.\nPlease check the spelling and try again")
+                return
+              break
+            playerName += token + " "
+          currentAlias = ""
+          for token in content[separatorPos:]:
+            if(token == "," and currentAlias != ""):          # Add Name to Players
+              response, message = players.addAlias(playerName, currentAlias[:-1].title())
+              await channel.send(message)
+            else:
+              currentAlias += token + " "
+          if currentAlias != "":                              # Catch Last Player Name in list
+            response, message = players.addAlias(playerName, currentAlias[:-1].title())
+            await channel.send(message)
+          return
     # Invalid Use of Add
     await self.__invalid_()
   # End of __add_()
 
 
-  async def __remove_(self, content:list[str], channel:discord.channel.TextChannel) -> None:
+  async def __remove_(self, content:list[str], channel:discord.TextChannel) -> None:
     """Handles Remove Commands
     Args:
         content (list[str]): The Tokenised content being handled
@@ -225,7 +247,7 @@ class DQMClient(discord.Client):
   # End of __remove_()
 
 
-  async def __clear_(self, content:list[str], channel:discord.channel.TextChannel) -> None:
+  async def __clear_(self, content:list[str], channel:discord.TextChannel) -> None:
     """Handles Clear Commands
     Args:
         content (list[str]): The Tokenised content being handled
@@ -254,7 +276,7 @@ class DQMClient(discord.Client):
   # End of __clear_()
 
 
-  async def __list_(self, content:list[str], channel:discord.channel.TextChannel) -> None:
+  async def __list_(self, content:list[str], channel:discord.TextChannel) -> None:
     """Handles List Commands
     Args:
         content (list[str]): The Tokenised content being handled
@@ -290,7 +312,7 @@ class DQMClient(discord.Client):
   # End of __list_()
 
 
-  async def __start_(self, channel:discord.channel.TextChannel) -> None:
+  async def __start_(self, channel:discord.TextChannel) -> None:
     """Starts the Game
     """
     # Gets next quote
@@ -312,7 +334,7 @@ class DQMClient(discord.Client):
   # End of __next_()
 
 
-  async def __next_(self, channel:discord.channel.TextChannel) -> None:
+  async def __next_(self, channel:discord.TextChannel) -> None:
     """Proceeds to the next round of the game
     """
     # Constructs Result of last quote
@@ -337,7 +359,7 @@ class DQMClient(discord.Client):
   # End of __next_()
 
 
-  async def __end_(self, channel:discord.channel.TextChannel) -> None:
+  async def __end_(self, channel:discord.TextChannel) -> None:
     """Handles The End of a game
     """
     # Constructs Result of last quote
@@ -354,28 +376,24 @@ class DQMClient(discord.Client):
   # End of __end_()
 
 
-  async def __invalid_(self, channel:discord.channel.TextChannel) -> None:
+  async def __save_(self, content:list[str], channel:discord.TextChannel) -> None:
+    pass
+  # End of __save_()
+
+  async def __load_(self, content:list[str], channel:discord.TextChannel) -> None:
+    pass
+  # End of __load_()
+
+  async def __invalid_(self, channel:discord.TextChannel, command:str|None=None) -> None:
     """Handles Invalid Commands
     """
-    await channel.send("Invalid Command.\nUse `!DQM /help` for info on valid commands.")
+    if(command == None):
+      await channel.send(AUTORESPONSES["INVALID"])
+      return
+    await channel.send(f"Invalid use of {command}.\nUse /help {command} for info on usage")
   # End of __invalid_()
 
-
-  async def __isRunningError_(self, channel:discord.channel.TextChannel) -> None:
-    """Handles the user Changing settings when a game is running
-    """
-    await channel.send("This Command cannot be used when a game is in progress\nUse `!DQM /end` to end the current game.")
-  # End of __isRunningError_()
-
-
-  async def __notRunningError_(self, channel:discord.channel.TextChannel) -> None:
-    """Handles the user Changing settings when a game is running
-    """
-    await channel.send("No Game Currently Active.\nUse `!DQM /start` to start a new one.")
-  # End of __isRunningError_()
-
-
-  async def fetchAllQuotes(self, channel:discord.channel.TextChannel, setGuild:str="") -> int:
+  async def fetchAllQuotes(self, channel:discord.TextChannel, setGuild:str="") -> int:
     """Saves all the Quotes to a json file
     Args:
         setGuild (str, optional): Updates the guild to fetch quotes for 

@@ -60,9 +60,9 @@ class PlayerHandler(PresetHandler):
     if self.cache == None:
       self.__read()
     if name in self.cache.keys():
-      return ERROR_IND, "Player Already Exists"
+      return WARNING_IND, "Player Already Exists"
     self.cache[name] = [name]
-    return SUCCESS_IND, "Added Player."
+    return SUCCESS_IND, f"Added Player: **{name}** To the list of players."
   # End of addPlayer()
 
   def addAlias(self, name:str, alias:str) -> tuple[str,str]:
