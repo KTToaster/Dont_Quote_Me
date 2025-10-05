@@ -75,58 +75,48 @@ class DQMClient(discord.Client):
         self.__help_(content, channel)
         return
       case "LIST":
+        self.__list_(content, channel)
         return
 
     # State-Based Commands
     sm:SessionHandler = self.sessionManager.get(channel.guild.id)
     if(sm.isActive):
       match(content[0].upper()):
-        case "NEXT":    # Next Round
+        case "NEXT":                                        # Next Round
           self.__next_(channel)
           return
-        case "END":     # End Session
+        case "END":                                         # End Session
           self.__end_(channel)
           return
-        case "START":   # Start Session (Invalid)
-          pass
-        case "SET":     # Set Setting (Invalid)
-          pass
-        case "ADD":     # Add Player (Invalid)
-          pass
-        case "REMOVE":  # Remove Player/Alias (Invalid)
-          pass
-        case "CLEAR":   # Clear Aliases/Players (Invalid)
+        case "START" | "SET" | "ADD" | "REMOVE" | "CLEAR":  # Invalid commands (State-Based)
           channel.send(AUTORESPONSES["INVACTIVE"])
           return
-        case _:         # Invalid Command
+        case _:                                             # Invalid command
           channel.send(AUTORESPONSES["INVALID"])
           return
     else:
       match(content[0].upper()):
-        case "START":   # Start Session
-          # __start_
+        case "START":         # Start Session
+          self.__start_(channel)
           return
-        case "SET":     # Set Setting
-          # __set_
+        case "SET":           # Set Setting
+          self.__set_(content, channel)
           return
-        case "ADD":     # Add Player
-          # __add_
+        case "ADD":           # Add Player
+          self.__add_(content, channel)
           return
-        case "REMOVE":  # Remove Player/Alias
-          # __remove_
+        case "REMOVE":        # Remove Player/Alias
+          self.__remove_(content, channel)
           return
-        case "CLEAR":   # Clear Aliases/Players
-          # __clear_
+        case "CLEAR":         # Clear Aliases/Players
+          self.__clear_(content, channel)
           return
-        case "NEXT":    # Next Round (Invalid)
-          pass
-        case "END":     # End Session (Invalid)
+        case "NEXT" | "END":  # Invalid commands (State-Based)
           channel.send(AUTORESPONSES["INVINACTIVE"])
           return
-        case _:         # Invalid Command
+        case _:               # Invalid command
           channel.send(AUTORESPONSES["INVALID"])
           return
-      self.sessionManager.uncacheObj(channel.guild.id)  # Session is inactive, so is likely not needed
   # End of __processMessage()
 
 
