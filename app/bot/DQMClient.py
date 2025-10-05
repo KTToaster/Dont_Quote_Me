@@ -165,7 +165,7 @@ class DQMClient(discord.Client):
             await channel.send(f"**Updated Quotes Channel**\nPrevious Quotes Channel: {old}\nUpdated Quotes Channel: {content[2]}")
             await self.fetchAllQuotes()
             return
-    await self.__invalid_(channel, "set") # Invalid Use of Set
+    await self.__invalid_(channel, "/set")  # Invalid Use of Set
   # End of __set_()
 
 
@@ -194,7 +194,7 @@ class DQMClient(discord.Client):
         case "ALIAS" | "ALIASES": # Update Alias List for a specified player
           playerName = ""
           if(":" not in content[3:-1]):                       # No Name/Alias Separator Token
-            await self.__invalid_(channel, "ADD")
+            await self.__invalid_(channel, "/add")
             await channel.send("(Incorrect Format)")
             return
           separatorPos = content.index(":")                   # Find where the Name/Alias Separator is 
@@ -218,7 +218,7 @@ class DQMClient(discord.Client):
             await channel.send(message)
           return
     # Invalid Use of Add
-    await self.__invalid_(channel, "ADD")
+    await self.__invalid_(channel, "/add")
   # End of __add_()
 
 
@@ -276,7 +276,7 @@ class DQMClient(discord.Client):
             response, message = players.removeAlias(currentAlias[:-1].title(), playerName)
             await channel.send(message)
           return
-    await self.__invalid_(channel, "REMOVE") # Invalid Use of Remove
+    await self.__invalid_(channel, "/remove") # Invalid Use of Remove
   # End of __remove_()
 
 
@@ -286,27 +286,24 @@ class DQMClient(discord.Client):
       content (list[str]): The Tokenised content being handled
       channel (discord.channel): The channel to respond to
     """
-    if(len(content)==2):  #Length Check
-      if(content[1].upper()=="PLAYERS"):  # Clear Players
-        self.jh.clearPlayers()
+    match(content[1].upper()):
+      case "PLAYER" | "PLAYERS":              # Clear All Players
+        players = self.playerManager.get(channel.guild.id)
+        players.reset()
         await channel.send(f"Removed all Players")
         return
-      if(content[1].upper()=="CONTEXT"):    # Clear Rules
-        self.jh.clearContext()
+      case "CONTEXT" | "SETTINGS" | "RULES":  # Reset Settings to Default
+        settings = self.settingsManager.get(channel.guild.id)
+        settings.reset()
         await channel.send(f"Reset to Default Rules")
         return
-      if(content[1].upper()=="ALIASES"):  # Clear All Aliases
-        self.jh.clearAliases()
-        await channel.send(f"Removed all Aliases")
+      case "ALIAS" | "ALIASES":               # Clear All Aliases
+        players:PlayerHandler = self.playerManager.get(channel.guild.id)
+        playerName = " ".join(content[2:])
+        response, message = players.clearAliases(playerName)
+        await channel.send(message)
         return
-    elif(len(content)==3):
-      if(content[1].upper()=="ALIASES"):
-        if(self.jh.clearAliases(content[2])):
-          await channel.send(f"Removed all Aliases from **{content[2]}**")
-        else:
-          await channel.send(f"Could not remove Aliases from **{content[2]}**, as they do not exist")
-        return
-    await self.__invalid_() # Invalid Use of Remove
+    await self.__invalid_(channel, "/clear") # Invalid Use of Remove
   # End of __clear_()
 
 
