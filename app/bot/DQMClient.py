@@ -313,34 +313,39 @@ class DQMClient(discord.Client):
       content (list[str]): The Tokenised content being handled
       channel (discord.channel): The channel to respond to
     """
-    if(len(content)==2):  #Length Check
-      if(content[1].upper()=="PLAYERS"):  # Clear Players
-        players=self.jh.listPlayers()
-        response="**Players:**"
-        for player in players:
-          response+=f"\n{player}"
-        await channel.send(response)
+    match(content[1].upper()):
+      case "PLAYER" | "PLAYERS":
+        players:PlayerHandler = self.playerManager.get(channel.guild.id)
+        # TODO: Check for preset
+        players.getPresetInfo()
         return
-      if(content[1].upper()=="CONTEXT"):  # Clear Rules
-        context=self.jh.listContext()
-        await channel.send(f"(\n`Quote Channel:{context['Channel']}`)")
+      case "CONTEXT" | "SETTINGS" | "RULES":
+        settings:SettingsHandler = self.settingsManager.get(channel.guild.id)
+        # TODO: Check for preset
+        settings.getPresetInfo()
         return
-      if(content[1].upper()=="ALIASES"):  # Clear All Aliases
-        aliases=self.jh.listAliases()
-        response="**Aliases:**"
-        for alias in aliases:
-          response+=f"\n{alias}"
-        await channel.send(response)
+      case "ALIAS" | "ALIASES":
+        players:PlayerHandler = self.playerManager.get(channel.guild.id)
+        # TODO: Check for preset
+        # TODO: List Aliases Method
         return
-    elif(len(content)==3):
-      if(content[1].upper()=="ALIASES"):
-        aliases=self.jh.listAliases()
-        response=f"**{content[2]}'s Aliases:**"
-        for alias in aliases:
-          response+=f"\n`{alias}`"
-        await channel.send(response)
-        return
-    await self.__invalid_() # Invalid Use of Remove
+      case "PRESET" | "PRESETS":
+        if(len(content)==3):
+          if(content[2] == "PLAYERS" | "PLAYER"):
+            players:PresetHandler = self.playerManager.get(channel.guild.id)
+            count = players.getPresetCount()
+            await channel.send(f"**{count} Presets:**")
+            for i in range(count):
+              await channel.send(players.getPresetInfo(i))
+            return
+          if(content[2] == "CONTEXT" | "SETTINGS" | "RULES"):
+            settings:PresetHandler = self.settingsManager.get(channel.guild.id)
+            count = players.getPresetCount()
+            await channel.send(f"**{count} Presets:**")
+            for i in range(count):
+              await channel.send(settings.getPresetInfo(i))
+            return
+    await self.__invalid_(channel, "/list")
   # End of __list_()
 
 
