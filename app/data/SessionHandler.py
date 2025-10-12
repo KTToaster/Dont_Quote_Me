@@ -6,7 +6,7 @@ from data.SettingsHandler import SettingsHandler
 
 ## CONSTANTS ##
 DEFAULT_SESSIONDETAILS={"Active":False, # The JSON a Session file should have by default
-                        "Round":1,
+                        "Round":0,
                         "Started":"1970-01-01 00:00",
                         "Modified":"1970-01-01 00:00"}  
 
@@ -58,14 +58,14 @@ class SessionHandler(FileHandler):
   # End of isActive()
 
   ## MUTATORS ##
-  def incrementRound(self, settings:SettingsHandler, quotes:CurrQuotesHandler) -> tuple[str, str]:
+  def incrementRound(self, settings:SettingsHandler) -> tuple[str, str]:
     """Increments the current round and handles the associated functions
     Does not save to the related JSON file. saveCache() must be invoked for non-volatile changes.
     Args:
       settings (SettingsHandler): The Settings Handler for the corresponding guild
       quotes (CurrQuotesHandler): The Quotes Handler for the corresponding guild
     Returns:
-      tuple[str,str]: A Response Code, indicating either an error, Next Round (Round Number) or End Case;\n
+      tuple[str,str]: A Response Code, indicating either an Wrror, Success or End Case;\n
       A return message, which can be used to respond to the user.
     """
     # Load to cache if required
@@ -80,14 +80,15 @@ class SessionHandler(FileHandler):
     self.cache["Round"] += 1
     _round = self.cache["Round"] 
     # Handle End of Session
-    if(_round >= settings.getRounds):
+    maxRounds = settings.getRounds()
+    if(_round >= maxRounds and maxRounds > 0):
       self.cache["Round"] = 0
       self.cache["Active"] = False
       self.clearCache(True) # Session will likely go stale as game is over
-      return END_IND, quotes.nextQuote()
+      return END_IND, f"Round {_round}: Final Round"
     # Update Modified Time
     self.cache["Modified"] = datetime.strftime(datetime.now(), "%Y-%m-%d %H:%M")
-    return str(_round), quotes.nextQuote()
+    return SUCCESS_IND, f"Round {_round}"
   # End of incrementRound()
 
   def setActive(self, active:bool) -> tuple[str, str]:

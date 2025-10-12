@@ -316,18 +316,34 @@ class DQMClient(discord.Client):
     match(content[1].upper()):
       case "PLAYER" | "PLAYERS":
         players:PlayerHandler = self.playerManager.get(channel.guild.id)
-        # TODO: Check for preset
-        players.getPresetInfo()
+        presetNo = None
+        if(len(content)>2):
+          if(content[2].upper == "PRESET" and content[3].isdigit()):
+            presetNo = content[3]
+          else:
+            self.__invalid_(channel, "/list")
+            return
+        players.getPresetInfo(presetNo)
         return
       case "CONTEXT" | "SETTINGS" | "RULES":
         settings:SettingsHandler = self.settingsManager.get(channel.guild.id)
-        # TODO: Check for preset
-        settings.getPresetInfo()
+        presetNo = None
+        if(len(content)>2):
+          if(content[2].upper == "PRESET" and content[3].isdigit()):
+            presetNo = content[3]
+          else:
+            self.__invalid_(channel, "/list")
+            return
+        settings.getPresetInfo(presetNo)
         return
       case "ALIAS" | "ALIASES":
         players:PlayerHandler = self.playerManager.get(channel.guild.id)
-        # TODO: Check for preset
-        # TODO: List Aliases Method
+        response = players.getPlayerInfo(content[2])
+        if(response == None):
+          self.__invalid_(channel, "/list")
+          channel.send("Could not find player to list aliases for")
+          return
+        channel.send(response)
         return
       case "PRESET" | "PRESETS":
         if(len(content)==3):
@@ -340,7 +356,7 @@ class DQMClient(discord.Client):
             return
           if(content[2] == "CONTEXT" | "SETTINGS" | "RULES"):
             settings:PresetHandler = self.settingsManager.get(channel.guild.id)
-            count = players.getPresetCount()
+            count = settings.getPresetCount()
             await channel.send(f"**{count} Presets:**")
             for i in range(count):
               await channel.send(settings.getPresetInfo(i))
@@ -354,23 +370,30 @@ class DQMClient(discord.Client):
     Args:
       channel (discord.channel): The channel to respond to
     """
-    # Gets next quote
-    await self.fetchAllQuotes()
-    self.lastQuote = self.jh.nextQuote()
-    # Check for no more quotes
-    if(type(self.lastQuote) == bool):
-      await channel.send(f"There Are No more valid quotes in this channel")
-      await self.__end_()
-      return
+    # Create Required Objects
+    allQuotes:AllQuotesHandler = self.quoteManagerA.get(channel.guild.id)
+    currQuotes:CurrQuotesHandler = self.quoteManagerC.get(channel.guild.id)
+    settings:SettingsHandler = self.settingsManager.get(channel.guild.id)
+    session:SessionHandler = self.sessionManager.get(channel.guild.id)
     
+    # Fill Quotes File
+    currQuotes.fillCurrent(allQuotes)
+
+    # Get Current Quote
+    thisQuote = currQuotes.nextQuote()
+    self.lastQuotes[channel.guild.id] = thisQuote
+
     # Indicate Game is in progress
-    self.jh.setActive(True)
+    ind, message = session.setActive(True)
 
     # Send next quote
-    await channel.send(f"**GAME START**")
-    await channel.send(f"**\"{self.lastQuote['Quote']}\"**\n")
-    self.lastQuote["Message"] = channel.last_message
-  # End of __next_()
+    # TODO: Better Responses
+    await channel.send(f"{message}")
+    if(ind == SUCCESS_IND):
+      ind, roundMessage = session.incrementRound(settings)
+      await channel.send(f"*{roundMessage}*")
+      await channel.send(f"**\"{thisQuote.Quote}\"**\n")
+  # End of __start_()
 
 
   async def __next_(self, channel:discord.TextChannel) -> None:
@@ -378,25 +401,33 @@ class DQMClient(discord.Client):
     Args:
       channel (discord.channel): The channel to respond to
     """
-    # Constructs Result of last quote
-    response = f"This was said by: **{self.lastQuote['Player']}**\n"
-    if(self.lastQuote["Context"] != ""):
-      response += f"Context: **{self.lastQuote['Context']}**"
-    await channel.send(response, reference=self.lastQuote["Message"])
-
-    # Gets next quote
-    self.lastQuote = self.jh.nextQuote()
-    # Check for no more quotes
-    if(type(self.lastQuote) == bool):
-      await channel.send(f"There Are No more valid quotes in this channel")
-      self.jh.setActive(False)
-      await channel.send(f"**ENDING SESSION**\nHope you had fun \:)")    
-      return
+    # Respond to previous quote
+    lastQuote = self.lastQuotes[channel.guild.id]
+    response = f"This was said by: **{lastQuote.Player}**\n"
+    if(lastQuote.Context != ""):
+      response += f"Context: **{lastQuote.Context}**"
+    await channel.send(response)
     
-    # Send next quote
-    await channel.send(f"**ROUND START**")
-    await channel.send(f"**\"{self.lastQuote['Quote']}\"**\n")
-    self.lastQuote["Message"] = channel.last_message
+    session:SessionHandler = self.sessionManager.get(channel.guild.id)
+    currQuotes:CurrQuotesHandler = self.quoteManagerC.get(channel.guild.id)
+    settings:SettingsHandler = self.settingsManager.get(channel.guild.id)
+
+    ind, roundMessage = session.incrementRound(settings)
+
+    # TODO: check if there are no quotes left
+    thisQuote = currQuotes.nextQuote()
+    self.lastQuotes[channel.guild.id] = thisQuote
+
+    if(thisQuote == None):
+      session.setActive(False)
+      await channel.send("Game Ending. (No Available Quotes)\nThank You for Playing")
+      return
+    if(ind == END_IND):
+      _, message = session.setActive(False)
+      await channel.send(message)
+      return
+    await channel.send(f"**{roundMessage}**")
+    await channel.send(f"**\"{thisQuote.Quote}\"**\n")
   # End of __next_()
 
 
@@ -405,17 +436,17 @@ class DQMClient(discord.Client):
     Args:
       channel (discord.channel): The channel to respond to
     """
-    # Constructs Result of last quote
-    response = f"This was said by: **{self.lastQuote['Player']}**\n"
-    if(self.lastQuote["Context"] != ""):
-      response += f"Context: **{self.lastQuote['Context']}**"
-    await channel.send(response, reference=self.lastQuote["Message"])
+    # Respond to previous quote
+    lastQuote = self.lastQuotes[channel.guild.id]
+    response = f"This was said by: **{lastQuote.Player}**\n"
+    if(lastQuote.Context != ""):
+      response += f"Context: **{lastQuote.Context}**"
+    await channel.send(response)
     
-    # Indicate Game is no longer in progress
-    self.jh.setActive(False)
-
-    # Game End Message
-    await channel.send(f"**ENDING SESSION**\nHope you had fun \:)")    
+    session:SessionHandler = self.sessionManager.get(channel.guild.id)
+    _, message = session.setActive(False)
+    await channel.send(message)
+    return
   # End of __end_()
 
 

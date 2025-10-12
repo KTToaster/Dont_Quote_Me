@@ -3,6 +3,7 @@ import random
 from data import *
 from dataclasses import dataclass, asdict
 from data.PlayerHandler import PlayerHandler
+from data.SettingsHandler import SettingsHandler
 
 ## CONSTANTS ##
 DEFAULT_QUOTES = {} # The JSON a Quotes file should have by default
@@ -98,7 +99,7 @@ class CurrQuotesHandler(FileHandler):
   # End of __init__()
 
   ## ACCESSORS ##
-  def nextQuote(self, players:PlayerHandler) -> Quote:
+  def nextQuote(self) -> Quote | None:
     """Retrieves the next valid quote from the current quotes cache and removes it.
     Does not save to the related JSON file. saveCache() must be invoked for non-volatile changes.
     Args:
@@ -120,13 +121,16 @@ class CurrQuotesHandler(FileHandler):
   # End of nextQuote()
 
   ## MUTATORS ##
-  def fillCurrent(self, allQuotes:AllQuotesHandler) -> None:
+  def fillCurrent(self, allQuotes:AllQuotesHandler, settings:SettingsHandler) -> None:
     """Fills the Current Cache with all the data from the All Cache/File
     Does not save to the related JSON file. saveCache() must be invoked for non-volatile changes.
     """
     # Creates a cache if none exists
     if(allQuotes.cache == None):
-      self.__read(filePath=allQuotes.FILEPATH)
+      all = self.__read(cacheData=False, filePath=allQuotes.FILEPATH)
+      # TODO check quote meets settings
+      for quote in all:
+        print(quote)
     else:
       self.cache = allQuotes.cache
   # End of fillCurrentFile()
