@@ -131,11 +131,15 @@ class PresetHandler(FileHandler):
     return response
   # End of getPreset()
   
-  def savePreset(self, preset:int=None) -> None:
+  def savePreset(self, preset:int=None) -> tuple[str,str]:
     """Saves the current settings to a preset file. 
     Args:
       preset (int, optional): The preset number to overwrite. Defaults to None, creating a new preset, if possible.
+    Returns:
+      tuple[str,str]: A response code, indicating either a success or error;\n
+      A message explaining what has occurred, returnable to the end user
     """
+    # TODO: Response Codes
     # Loads Data To Cache
     if(self.cache == None):
       self.__read()

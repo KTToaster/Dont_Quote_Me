@@ -401,6 +401,14 @@ class DQMClient(discord.Client):
     Args:
       channel (discord.channel): The channel to respond to
     """
+    settings:SettingsHandler = self.settingsManager.get(channel.guild.id)
+    session:SessionHandler = self.sessionManager.get(channel.guild.id)
+    ind, roundMessage = session.incrementRound(settings)
+    
+    if(ind == END_IND):
+      self.__end_(channel)
+      return
+    
     # Respond to previous quote
     lastQuote = self.lastQuotes[channel.guild.id]
     response = f"This was said by: **{lastQuote.Player}**\n"
@@ -408,24 +416,17 @@ class DQMClient(discord.Client):
       response += f"Context: **{lastQuote.Context}**"
     await channel.send(response)
     
-    session:SessionHandler = self.sessionManager.get(channel.guild.id)
     currQuotes:CurrQuotesHandler = self.quoteManagerC.get(channel.guild.id)
-    settings:SettingsHandler = self.settingsManager.get(channel.guild.id)
-
-    ind, roundMessage = session.incrementRound(settings)
 
     # TODO: check if there are no quotes left
     thisQuote = currQuotes.nextQuote()
+    if(thisQuote == None):
+      await channel.send("No Available Quotes")
+      self.__end_()
+      return
+    
     self.lastQuotes[channel.guild.id] = thisQuote
 
-    if(thisQuote == None):
-      session.setActive(False)
-      await channel.send("Game Ending. (No Available Quotes)\nThank You for Playing")
-      return
-    if(ind == END_IND):
-      _, message = session.setActive(False)
-      await channel.send(message)
-      return
     await channel.send(f"**{roundMessage}**")
     await channel.send(f"**\"{thisQuote.Quote}\"**\n")
   # End of __next_()
@@ -456,11 +457,52 @@ class DQMClient(discord.Client):
       content (list[str]): The Tokenised content being handled
       channel (discord.TextChannel): the channel to respond to 
     """
-    pass
+    presets:PresetHandler
+    # Check for preset type
+    match(content[1].upper()):
+      case "PLAYER" | "PLAYERS":
+        presets = self.playerManager.get(channel.guild.id)
+      case "RULES" | "SETTINGS":
+        presets = self.settingsManager.get(channel.guild.id)
+      case _:
+        self.__invalid_(channel, "/save")
+        return
+    # Check for optional preset number
+    if(len(content) >= 3):
+      if(content[2].isdigit() and int(content[2]) <= presets.getPresetCount()):
+        _, message = presets.savePreset(content[2])
+        await channel.send(message)
+        return
+      self.__invalid_(channel, "/save")
+      return
+    presets.savePreset()
+    await channel.send(message)
   # End of __save_()
 
   async def __load_(self, content:list[str], channel:discord.TextChannel) -> None:
-    pass
+    """Handles loading a preset based on parameters set through user messages
+    Args:
+      content (list[str]): The Tokenised content being handled
+      channel (discord.TextChannel): the channel to respond to
+    """
+    presets:PresetHandler
+    # Check for preset type
+    match(content[1].upper()):
+      case "PLAYER" | "PLAYERS":
+        presets = self.playerManager.get(channel.guild.id)
+      case "RULES" | "SETTINGS":
+        presets = self.settingsManager.get(channel.guild.id)
+      case _:
+        self.__invalid_(channel, "/load")
+        return
+    # Check for Preset Number
+    if(len(content) >= 3):
+      if(content[2].isdigit() and int(content[2])):
+        _, message = presets.loadPreset(content[2])
+        await channel.send(message)
+        return
+    self.__invalid_(channel, "/save")
+    return
   # End of __load_()
 
   async def __invalid_(self, channel:discord.TextChannel, command:str|None=None) -> None:
