@@ -1,11 +1,11 @@
 ## IMPORTS ##
 from collections import OrderedDict
-from data import *
-from data.PlayerHandler import *
-from data.QuotesHandler import *
-from data.SessionHandler import *
-from data.SettingsHandler import *
 from datetime import datetime
+from app.data import *
+from app.data.PlayerHandler import *
+from app.data.QuotesHandler import *
+from app.data.SessionHandler import *
+from app.data.SettingsHandler import *
 
 ## CLASSES ##
 class JSONManager():

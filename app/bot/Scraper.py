@@ -1,6 +1,7 @@
 ## IMPORTS ##
 import discord
-
+from app.data import *
+from app.data.JSONManager import *
 
 ## CLASSES ##
 class Scraper():
@@ -8,23 +9,24 @@ class Scraper():
   """
 
   ## DYNAMIC VALUES ##
-  client:discord.Client # The client that interacts with the discord server
+  channel:discord.channel     # The channel to scrape
+  settings:SettingsHandler    # The settings that define which quotes should be scraped 
+  allQuotes:AllQuotesHandler  # The handler that should manage the storage of scraped quotes
   
+
   ## CONSTRUCTOR ##
-  def __init__(self, channel:discord.channel.TextChannel):
+  def __init__(self, channel:discord.channel.TextChannel, 
+               settings:SettingsHandler, allQuotes:AllQuotesHandler):
     pass
   # End of __init__()
   
   
-  ## ACCESSORS ##
-  
-  
-  ## MUTATORS ##
-  
-  
   ## PUBLIC METHODS ##
-  
+  def addQuote() -> None:
+    pass
+  # End of addQuote()
   
   ## PRIVATE METHODS ##
   
+
 # End of Scraper

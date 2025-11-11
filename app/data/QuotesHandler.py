@@ -1,9 +1,9 @@
 ## IMPORTS ##
 import random
-from data import *
 from dataclasses import dataclass, asdict
-from data.PlayerHandler import PlayerHandler
-from data.SettingsHandler import SettingsHandler
+from app.data import *
+from app.data.PlayerHandler import PlayerHandler
+from app.data.SettingsHandler import SettingsHandler
 
 ## CONSTANTS ##
 DEFAULT_QUOTES = {} # The JSON a Quotes file should have by default
@@ -45,7 +45,7 @@ class AllQuotesHandler(QuotesHandler):
   # End of __init__()
 
   ## MUTATORS ##
-  def addAllQuote(self, quote:Quote, alias:str, players:PlayerHandler) -> tuple[str,str]:
+  def addQuote(self, quote:Quote, alias:str, players:PlayerHandler) -> tuple[str,str]:
     """Adds a quote to the 'All' Cache.
     Does not save to the related JSON file. saveCache() must be invoked for non-volatile changes.
     Args:
@@ -81,7 +81,7 @@ class AllQuotesHandler(QuotesHandler):
       return ERROR_IND, "Quote Already Exists"  # Prevents Duplicate Quotes
     self.cache[player].append(asdict(quote))
     return SUCCESS_IND, f"Added \"{quote}\" to {player}"
-  # End of addAllQuote()
+  # End of addQuote()
 # End of AllQuotesHandler
 
 class CurrQuotesHandler(FileHandler):

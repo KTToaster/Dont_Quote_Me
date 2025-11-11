@@ -1,11 +1,12 @@
 ## IMPORTS ##
 import discord
-from bot.DQMClient import DQMClient
-from web.WebServer import *
 from threading import Thread
 import asyncio
 from hypercorn.asyncio import serve
 from hypercorn.config import Config
+from app.bot.DQMClient import DQMClient
+from app.web.WebServer import *
+import app.config as cnfg
 
 ## CONSTANTS ##
 TOKENFILE = "./core/envs/BotToken.env"  # The location of the Bot Token

@@ -1,11 +1,10 @@
 ## IMPORTS ##
 import discord
-from colouring import *
-from bot import *
-from data import *
-from data.JSONManager import *
 from datetime import datetime
 import re
+from app.bot import *
+from app.data import *
+from app.data.JSONManager import *
 
 ## CLASSES ##
 class DQMClient(discord.Client):

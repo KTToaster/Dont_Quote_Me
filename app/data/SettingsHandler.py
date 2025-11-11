@@ -1,6 +1,6 @@
 ## IMPORTS ##
 import datetime
-from data import *
+from app.data import *
 
 ## CONSTANTS ##
 DEFAULT_SETTINGS={"Rounds":0, # The JSON a Settings file should have by default 

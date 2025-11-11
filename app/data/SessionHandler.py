@@ -1,8 +1,8 @@
 ## IMPORTS ##
-from data import *
 from datetime import datetime
-from data.QuotesHandler import *
-from data.SettingsHandler import SettingsHandler
+from app.data import *
+from app.data.QuotesHandler import *
+from app.data.SettingsHandler import SettingsHandler
 
 ## CONSTANTS ##
 DEFAULT_SESSIONDETAILS={"Active":False, # The JSON a Session file should have by default

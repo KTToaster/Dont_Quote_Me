@@ -1,11 +1,10 @@
 ## IMPORTS ##
 from quart import Quart, render_template, request, redirect, url_for
-from data.JSONManager import *
-from bot.DQMClient import DQMClient
 import discord
 import json
-from colouring import *
 import asyncio
+from app.data.JSONManager import *
+from app.bot.DQMClient import DQMClient
 
 class WebServer():
   app = Quart(__name__)

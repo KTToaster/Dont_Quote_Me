@@ -1,5 +1,5 @@
 ## IMPORTS ##
-from data import *
+from app.data import *
 
 ## CONSTANTS ##
 DEFAULT_PLAYERS={}  # The JSON a Players file should have by default
