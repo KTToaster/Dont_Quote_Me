@@ -1,6 +1,5 @@
 ## CONSTANTS ##
 # RESPONSES
-
 AUTORESPONSES = {
   "INTRO":"./bot/responses/introduction.txt",           # The File Holding the response for an empty command
   "HELP":"./bot/responses/help/general.txt",            # The File Holding the response for /help 

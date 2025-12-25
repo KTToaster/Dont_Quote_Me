@@ -1,5 +1,6 @@
 ## IMPORTS ##
 from datetime import datetime
+
 from app.data import *
 from app.data.QuotesHandler import *
 from app.data.SettingsHandler import SettingsHandler

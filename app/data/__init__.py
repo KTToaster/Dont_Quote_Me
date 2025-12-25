@@ -1,9 +1,10 @@
-## CONSTANTS ##
+## IMPORTS ##
 from abc import ABC
 import json
 from os import listdir
 from os.path import isfile
 
+## CONSTANTS ##
 SUCCESS_IND = "S" # Used to indicate Success across the Data Handlers
 ERROR_IND = "E"   # Used to indicate Errors across the Data Handlers
 WARNING_IND = "W" # Used to indicate Warnings across the Data Handlers

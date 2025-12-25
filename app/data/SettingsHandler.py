@@ -1,5 +1,6 @@
 ## IMPORTS ##
 import datetime
+
 from app.data import *
 
 ## CONSTANTS ##

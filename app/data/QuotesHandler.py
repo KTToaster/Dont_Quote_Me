@@ -1,6 +1,7 @@
 ## IMPORTS ##
 import random
 from dataclasses import dataclass, asdict
+
 from app.data import *
 from app.data.PlayerHandler import PlayerHandler
 from app.data.SettingsHandler import SettingsHandler
