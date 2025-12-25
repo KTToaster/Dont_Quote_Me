@@ -3,7 +3,14 @@ from typing import Literal, TypeAlias
 
 ## CONSTANTS ##
 DEBUG:bool = False
-DTYPE:TypeAlias = Literal["Standard", "Info", "Error", "Warning", "Success"]
+
+DEBUG_STANDARD = "Standard"
+DEBUG_INFO = "Info"
+DEBUG_ERROR = "Error"
+DEBUG_WARNING = "Warning"
+DEBUG_SUCCESS = "Success"
+
+DebugType:TypeAlias = Literal["Standard", "Info", "Error", "Warning", "Success"]
 ANSIESC = {
   "Standard":"\u001B[0m",
   "Reset":"\u001B[0m",
@@ -15,7 +22,7 @@ ANSIESC = {
 
 
 ## PROCEDURAL METHODS ##
-def debugPrint(message:str, debugType:DTYPE="Standard", **kwargs:any):
+def debugPrint(message:str, debugType:DebugType="Standard", **kwargs):
   if(DEBUG):
     print(ANSIESC[debugType] + message + ANSIESC["Reset"], **kwargs)
 # End of debugPrint()

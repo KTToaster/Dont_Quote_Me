@@ -4,6 +4,8 @@ from datetime import datetime
 import re
 
 from app.bot import *
+from app.config import debugPrint as print
+from app.config import *
 from app.data import *
 from app.data.JSONManager import *
 
@@ -35,7 +37,7 @@ class DQMClient(discord.Client):
     """Code for when the bot is active
     """
     print(f"{self.user}", end=" ")
-    print(success("Online"))
+    print("Online", DEBUG_SUCCESS)
   # End of on_ready()
 
 
@@ -49,7 +51,7 @@ class DQMClient(discord.Client):
       return
     # Only Respond to messages with the !DQM Prefix
     if(message.content.upper().startswith("!DQM")):
-      print(f"{info(message.author)}\n{message.content}\n")
+      print(f"{(message.author)}\n{message.content}\n", DEBUG_INFO)
 
     # Process Message
     await self.__processMessage(message.content, message.channel)
@@ -82,7 +84,7 @@ class DQMClient(discord.Client):
 
     # State-Based Commands
     sm:SessionHandler = self.sessionManager.get(channel.guild.id)
-    if(sm.isActive):
+    if(sm.isActive):                                                # State: Active Game
       match(content[0].upper()):
         case "NEXT":                                                # Next Round
           self.__next_(channel)
@@ -97,7 +99,7 @@ class DQMClient(discord.Client):
           channel.send(AUTORESPONSES["INVALID"])
           return
     else:
-      match(content[0].upper()):
+      match(content[0].upper()):                                    # StateL Inactive Game
         case "START":         # Start Session
           self.__start_(channel)
           return

@@ -1,5 +1,6 @@
 ## IMPORTS ##
 import discord
+
 from app.data import *
 from app.data.JSONManager import *
 
@@ -22,7 +23,11 @@ class Scraper():
   
   
   ## PUBLIC METHODS ##
-  def addQuote() -> None:
+  def fetchAllQuotes(self) -> None:
+    pass
+  # End of fetchAllQuotes()
+
+  def addQuote(self) -> None:
     pass
   # End of addQuote()
   
