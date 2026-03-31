@@ -1,5 +1,5 @@
-<QUOTE> ::= "<Q>" - <NAME> <CONTEXT> | <Q> - <NAME> <CONTEXT>
-<CONTEXT> ::= (<C>) | , <C> | £
+<QUOTE> ::= "<Q>" - <NAME> <CONTEXT> | <Q> - <NAME> <CONTEXT> | <NAME> <CONTEXT>: <Q>
+<CONTEXT> ::= (<CONTEXT>) | , <CONTEXT> | <C> | ε
 
 Where:
 Q is the String that forms the Quote
